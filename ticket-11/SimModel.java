@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.function.DoubleSupplier;
 
 class FunRand {
     static double exp(double mean) {
@@ -6,142 +7,122 @@ class FunRand {
     }
 }
 
-class Element {
-    double tcurr = 0, tnext = Double.MAX_VALUE;
+class Place {
+    int mark;
+    double mean = 0;
 
-    void outAct() { }
-    void doStatistics(double delta) { }
-    void printResult(double time) { }
+    Place(int mark) { this.mark = mark; }
 }
 
-class Robot extends Element {
-    Master master;
-    Reserve reserve;
-    int state;
-    static double working = 0;
+class Transition {
+    DoubleSupplier delay;
+    Place[] in, out;
+    PriorityQueue<Double> timeOut = new PriorityQueue<>();
+    double mean = 0;
 
-    Robot(Master master, Reserve reserve) {
-        this.master = master;
-        this.reserve = reserve;
-        inAct();
+    Transition(DoubleSupplier delay, Place[] in, Place[] out) {
+        this.delay = delay;
+        this.in = in;
+        this.out = out;
     }
 
-    void inAct() {
-        state = 1;
-        tnext = tcurr + FunRand.exp(50);
+    boolean condition() {
+        for (Place p : in)
+            if (p.mark == 0)
+                return false;
+        return true;
     }
 
-    void outAct() {
-        state = 0;
-        tnext = Double.MAX_VALUE;
-        master.inAct(this);
-        reserve.inAct();
+    void actIn(double tcurr) {
+        for (Place p : in)
+            p.mark--;
+        timeOut.add(tcurr + delay.getAsDouble());
     }
 
-    void doStatistics(double delta) { working += state * delta; }
-}
-
-class Reserve extends Element {
-    int state = 0;
-
-    void inAct() {
-        if (state == 0) {
-            state = 1;
-            tnext = tcurr + 10.0 / 60;
-        }
+    void actOut() {
+        timeOut.poll();
+        for (Place p : out)
+            p.mark++;
     }
 
-    void outAct() {
-        state = 2;
-        tnext = Double.MAX_VALUE;
-    }
-
-    void release() {
-        state = 0;
-        tnext = Double.MAX_VALUE;
-    }
-
-    void doStatistics(double delta) {
-        if (state == 2)
-            Robot.working += delta;
-    }
-}
-
-class Master extends Element {
-    Queue<Robot> robots = new LinkedList<>();
-    Reserve reserve;
-    double maintenance = 0;
-
-    Master(Reserve reserve) { this.reserve = reserve; }
-
-    void inAct(Robot robot) {
-        robots.add(robot);
-        if (robots.size() == 1)
-            tnext = tcurr + FunRand.exp(15);
-    }
-
-    void outAct() {
-        robots.poll().inAct();
-        if (robots.isEmpty()) {
-            tnext = Double.MAX_VALUE;
-            reserve.release();
-        } else {
-            tnext = tcurr + FunRand.exp(15);
-        }
-    }
-
-    void doStatistics(double delta) {
-        maintenance += robots.size() * delta;
-    }
-
-    void printResult(double time) {
-        System.out.println("Середня кількість працюючих роботів = "
-                + Robot.working / time);
-        System.out.println("Середня кількість роботів на ТО = "
-                + maintenance / time);
+    double minTime() {
+        return timeOut.isEmpty() ? Double.MAX_VALUE : timeOut.peek();
     }
 }
 
 class Model {
-    List<Element> list;
+    List<Place> places;
+    List<Transition> transitions;
     double tcurr = 0, tnext;
 
-    Model(List<Element> list) { this.list = list; }
+    Model(List<Place> places, List<Transition> transitions) {
+        this.places = places;
+        this.transitions = transitions;
+    }
 
     void simulate(double timeModeling) {
+        input();
         while (tcurr < timeModeling) {
             tnext = Double.MAX_VALUE;
-            for (Element e : list)
-                tnext = Math.min(tnext, e.tnext);
+            for (Transition t : transitions)
+                tnext = Math.min(tnext, t.minTime());
 
-            for (Element e : list)
-                e.doStatistics(tnext - tcurr);
-
+            doStatistics(tnext - tcurr);
             tcurr = tnext;
-            for (Element e : list)
-                e.tcurr = tcurr;
 
-            for (Element e : list)
-                if (e.tnext == tcurr)
-                    e.outAct();
+            output();
+            input();
         }
-        for (Element e : list)
-            e.printResult(tcurr);
+    }
+
+    void input() {
+        for (Transition t : transitions)
+            while (t.condition())
+                t.actIn(tcurr);
+    }
+
+    void output() {
+        for (Transition t : transitions)
+            while (t.minTime() == tcurr)
+                t.actOut();
+    }
+
+    void doStatistics(double delta) {
+        for (Place p : places)
+            p.mean += p.mark * delta;
+        for (Transition t : transitions)
+            t.mean += t.timeOut.size() * delta;
     }
 }
 
 public class SimModel {
+    static Place[] set(Place... places) { return places; }
+
     public static void main(String[] args) {
-        Reserve reserve = new Reserve();
-        Master master = new Master(reserve);
+        Place p1 = new Place(3);
+        Place p2 = new Place(0);
+        Place p3 = new Place(1);
+        Place p4 = new Place(0);
+        Place p5 = new Place(1);
+        Place p6 = new Place(0);
+        Place p7 = new Place(0);
 
-        List<Element> list = new ArrayList<>();
-        for (int i = 0; i < 3; i++)
-            list.add(new Robot(master, reserve));
-        list.add(reserve);
-        list.add(master);
+        Transition t1 = new Transition(() -> FunRand.exp(50),
+                set(p1), set(p2, p4));
+        Transition t2 = new Transition(() -> FunRand.exp(15),
+                set(p2, p3), set(p1, p3, p7));
+        Transition t3 = new Transition(() -> 10.0 / 60,
+                set(p4, p5), set(p6));
+        Transition t4 = new Transition(() -> 0,
+                set(p6, p7), set(p5));
 
-        Model model = new Model(list);
+        Model model = new Model(List.of(p1, p2, p3, p4, p5, p6, p7),
+                List.of(t1, t2, t3, t4));
         model.simulate(1000000);
+
+        System.out.println("Середня кількість працюючих роботів = "
+                + (t1.mean + p6.mean) / model.tcurr);
+        System.out.println("Середня кількість роботів на ТО = "
+                + (p2.mean + t2.mean) / model.tcurr);
     }
 }
