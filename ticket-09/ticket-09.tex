@@ -1,0 +1,355 @@
+% Збірка: xelatex ticket-09.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 9\par}
+
+\section{Алгоритм імітації на основі подійного представлення та просування часу до найближчої події}
+
+Подія -- це миттєва зміна стану системи. За подійного представлення функціонування системи описують переліком подій. Для кожної події визначають, як вона змінює стан моделі та які наступні події планує.
+
+Просування часу до найближчої події означає, що модельний час одразу переходить у момент наступної запланованої події. Між подіями стан не змінюється, тому жодна зміна не втрачається, а зайвих обчислень немає.
+
+\subsection{Дані алгоритму}
+Для роботи алгоритму зберігають:
+\begin{itemize}
+\item поточний модельний час $t_{curr}$;
+\item момент найближчого виникнення кожної події. Якщо подія не очікується, він дорівнює нескінченності (\code{Double.MAX\_VALUE});
+\item змінні стану моделі;
+\item змінні для накопичення статистики.
+\end{itemize}
+
+\subsection{Кроки алгоритму}
+\begin{enumerate}
+\item задати початковий стан і моменти перших подій;
+\item визначити найближчу подію: $t_{next}=\min_i t_i$;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути час: $t_{curr}=t_{next}$;
+\item виконати дії, що відповідають події;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$;
+\item вивести результати.
+\end{enumerate}
+
+\subsection{Приклад: одноканальна СМО}
+Стан моделі описують стан пристрою \code{state} (0 -- вільний, 1 -- зайнятий) та довжина черги \code{queue}. Є дві події.
+
+Подія «Надходження»:
+\begin{itemize}
+\item запланувати наступне надходження;
+\item якщо пристрій вільний, зайняти його та запланувати завершення обслуговування;
+\item інакше збільшити чергу на 1, а якщо місця в черзі немає -- кількість відмов.
+\end{itemize}
+
+Подія «Завершення обслуговування»:
+\begin{itemize}
+\item звільнити пристрій, збільшити кількість обслугованих;
+\item якщо черга не порожня, зменшити її на 1, зайняти пристрій і запланувати наступне завершення.
+\end{itemize}
+
+Програмна реалізація, у якій \code{t0} і \code{t1} -- моменти цих подій:
+
+\begin{lstlisting}
+void simulate(double timeModeling) {
+    while (tcurr < timeModeling) {
+        tnext = Math.min(t0, t1);
+        meanQueue += queue * (tnext - tcurr);
+        tcurr = tnext;
+        if (tcurr == t1)
+            event1();
+        else
+            event0();
+    }
+}
+
+void event0() {
+    t0 = tcurr + getDelayCreate();
+    if (state == 0) {
+        state = 1;
+        t1 = tcurr + getDelayProcess();
+    } else if (queue < maxQueue) {
+        queue++;
+    } else {
+        failure++;
+    }
+}
+
+void event1() {
+    numProcess++;
+    state = 0;
+    t1 = Double.MAX_VALUE;
+    if (queue > 0) {
+        queue--;
+        state = 1;
+        t1 = tcurr + getDelayProcess();
+    }
+}
+\end{lstlisting}
+
+Якщо кілька подій припадають на один момент часу, їх виконують за пріоритетом. У прикладі спочатку завершується обслуговування, а потім обробляється надходження.
+
+\clearpage
+\section{Експериментальні методи дослідження моделей систем}
+
+Експериментальне дослідження полягає в тому, що модель запускають при різних значеннях вхідних змінних (факторів) та аналізують значення вихідної змінної (відгуку). До цих методів належать факторний експеримент, регресійний і дисперсійний аналіз та методи оптимізації.
+
+\subsection{Тактичне планування}
+Тактичне планування визначає, скільки прогонів виконати і скільки має тривати один прогін.
+
+Відгук стохастичної моделі є випадковою величиною, тому виконують кілька прогонів і беруть середнє. Кількість прогонів $p$ визначають за нерівністю Чебишева або за центральною граничною теоремою:
+\[p\ge\frac{\sigma^2}{\varepsilon^2(1-\beta)},\qquad p\ge\frac{t^2\sigma^2}{\varepsilon^2},\]
+де $\sigma^2$ -- дисперсія відгуку, $\varepsilon$ -- точність, $\beta$ -- довірча ймовірність, $t$ -- аргумент функції Лапласа ($t=1{,}96$ для $\beta=0{,}95$). Наприклад, при $\sigma=\varepsilon$ і $\beta=0{,}95$ перша оцінка дає 20 прогонів, а друга -- 4.
+
+Тривалість прогону обирають так, щоб перехідний період мало впливав на результат. Для цього збільшують час моделювання або не враховують статистику перехідного періоду.
+
+\subsection{Стратегічне планування}
+Стратегічне планування визначає, які комбінації значень факторів досліджувати. У повному факторному експерименті типу $2^k$ кожний з $k$ факторів має два рівні і перевіряють усі $2^k$ комбінацій. Фактори нормалізують:
+\[x_i=\frac{X_i-X_{i0}}{\Delta_i},\]
+де $X_{i0}$ -- середина інтервалу значень фактора, $\Delta_i$ -- половина його довжини. Тоді рівні факторів дорівнюють --1 та +1.
+
+\subsection{Регресійний аналіз}
+Регресійний аналіз дає кількісну оцінку впливу факторів. Для двох факторів рівняння регресії має вигляд:
+\[y=b_0+b_1x_1+b_2x_2+b_{12}x_1x_2,\qquad b_j=\frac{1}{N}\sum_{i=1}^{N}x_{ij}\,y_i.\]
+
+Чим більше $|b_j|$, тим сильніше впливає фактор. Знак показує напрям впливу. Після розрахунку перевіряють відтворюваність експерименту (критерій Кочрена), значимість коефіцієнтів (критерій Стьюдента) та адекватність рівняння (критерій Фішера).
+
+\subsection{Дисперсійний аналіз}
+Дисперсійний аналіз дає якісну відповідь: впливає фактор чи не впливає. Порівнюють факторну дисперсію, яка пояснюється зміною фактора, та залишкову, яка пояснюється випадковістю:
+\[F=\frac{d_{\text{факт}}}{d_{\text{залиш}}}.\]
+
+Якщо $F>F_{\text{кр}}$, вплив фактора значимий.
+
+\subsection{Методи оптимізації}
+Щоб знайти найкращі значення параметрів, застосовують:
+\begin{itemize}
+\item метод найшвидшого підйому: за рівнянням регресії визначають напрямок, у якому відгук змінюється найшвидше, і рухаються вздовж нього;
+\item еволюційні методи: використовують відбір, схрещування та мутацію наборів параметрів, якщо факторів багато.
+\end{itemize}
+
+\clearpage
+\section{Математичний опис мережі Петрі}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.51,0.11);
+\draw[->] (1.51,-0.11)--(0.35,-0.11);
+\draw[->] (0.35,-2.49)--(1.51,-2.49);
+\draw[->] (1.51,-2.71)--(0.35,-2.71);
+\draw[->] (0.35,-5.09)--(1.51,-5.09);
+\draw[->] (1.51,-5.31)--(0.35,-5.31);
+\draw[->] (1.69,-5.20)--(3.25,-5.20);
+\draw[->] (3.79,-4.90)--(6.51,-0.80);
+\draw[->] (6.69,-0.40)--(8.05,-0.40);
+\draw[->] (3.95,-5.20)--(6.51,-5.20);
+\draw[->] (6.69,-5.20)--(8.05,-5.20);
+\draw[->] (1.69,0.00)--(3.25,0.00);
+\node[fill=white,inner sep=1pt] at (2.47,0.00) {200};
+\draw[->] (1.69,-2.60)--(3.25,-2.60);
+\node[fill=white,inner sep=1pt] at (2.47,-2.60) {100};
+\draw[->] (3.95,-0.05)--(6.51,-0.28);
+\node[fill=white,inner sep=1pt] at (5.23,-0.16) {50};
+\draw[->] (3.88,-2.39)--(6.51,-0.80);
+\node[fill=white,inner sep=1pt] at (5.20,-1.60) {20};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_1$}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_4$}}] at (3.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_2$}}] at (0,-2.6) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_5$}}] at (3.6,-2.6) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_3$}}] at (0,-5.2) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_6$}}] at (3.6,-5.2) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_7$}}] at (8.4,-0.4) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_8$}}] at (8.4,-5.2) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_1$\\$t=exp(60)$}}] at (1.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_2$\\$t=exp(30)$}}] at (1.6,-2.6) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_3$\\$t=15$}}] at (1.6,-5.2) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_4$\\$t=15$, $c=1$}}] at (6.6,-0.4) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_5$\\$t=0$}}] at (6.6,-5.2) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Стохастична мережа Петрі}\label{fig:09}
+\end{figure}
+
+Мережа на рисунку \ref{fig:09} є стохастичною мережею Петрі з часовими затримками:
+\[N=(P,\,T,\,A,\,W,\,K,\,I,\,R).\]
+
+\subsection{Елементи мережі}
+\begin{itemize}
+\item позиції $P=\{P_1,\dots,P_8\}$, переходи $T=\{T_1,\dots,T_5\}$;
+\item дуги $A=\{(P_1,T_1),\allowbreak(T_1,P_1),\allowbreak(T_1,P_4),\allowbreak(P_2,T_2),\allowbreak(T_2,P_2),\allowbreak(T_2,P_5),\allowbreak(P_3,T_3),\allowbreak(T_3,P_3),\allowbreak(T_3,P_6),\allowbreak(P_4,T_4),\allowbreak(P_5,T_4),\allowbreak(P_6,T_4),\allowbreak(T_4,P_7),\allowbreak(P_6,T_5),\allowbreak(T_5,P_8)\}$;
+\item кратності дуг: $W_{T_1,P_4}=200$, $W_{T_2,P_5}=100$, $W_{P_4,T_4}=50$, $W_{P_5,T_4}=20$, для інших дуг $W=1$;
+\item пріоритети: $c_{T_4}=1$, для інших переходів $c=0$; ймовірності запуску $b=1$ для всіх переходів;
+\item інформаційних дуг немає: $I=\varnothing$;
+\item часові затримки (хв): $R_{T_1}=exp(60)$, $R_{T_2}=exp(30)$, $R_{T_3}=15$, $R_{T_4}=15$, $R_{T_5}=0$.
+\end{itemize}
+
+\subsection{Матриці}
+Рядки відповідають позиціям $P_1,\dots,P_8$, стовпці -- переходам $T_1,\dots,T_5$:
+\[a^-=\begin{pmatrix}1&0&0&0&0\\0&1&0&0&0\\0&0&1&0&0\\0&0&0&50&0\\0&0&0&20&0\\0&0&0&1&1\\0&0&0&0&0\\0&0&0&0&0\end{pmatrix},\;
+a^+=\begin{pmatrix}1&0&0&0&0\\0&1&0&0&0\\0&0&1&0&0\\200&0&0&0&0\\0&100&0&0&0\\0&0&1&0&0\\0&0&0&1&0\\0&0&0&0&1\end{pmatrix},\;
+a=\begin{pmatrix}0&0&0&0&0\\0&0&0&0&0\\0&0&0&0&0\\200&0&0&-50&0\\0&100&0&-20&0\\0&0&1&-1&-1\\0&0&0&1&0\\0&0&0&0&1\end{pmatrix}.\]
+
+\subsection{Стан мережі}
+Стан у момент часу $t$ складається з маркірування та моментів виходу маркерів з переходів:
+\[S(t)=(M(t),\,E(t)),\qquad M(t_0)=(1,1,1,0,0,0,0,0)^T,\qquad E_{T_j}(t_0)=\{\infty\}.\]
+
+\subsection{Рівняння станів}
+\[\begin{cases}t_n=\min\limits_{T}\min\limits_q\,[E_T(t_{n-1})]_q,\\ S(t_1)=(D^-)^m(S(t_0)),\\ S(t_n)=(D^-)^m(D^+(S(t_{n-1}))),\quad n=2,3,\dots\end{cases}\]
+
+Вихід маркерів $D^+$ для переходів, у яких момент виходу дорівнює $t_n$, та вхід маркерів $D^-$:
+\[M^+(t_n)=M(t_{n-1})+a^+\cdot s,\qquad M(t_n)=M^+(t_n)-a^-\cdot u,\]
+де $s_j$ -- кількість каналів переходу $T_j$, з яких виходять маркери, $u_j$ -- кількість входів у перехід $T_j$. Кожний вхід додає до $E_{T_j}$ момент $t_n+R_{T_j}$.
+
+\subsection{Умови запуску переходів}
+\[Z(T_1)=(M_1\ge1),\quad Z(T_2)=(M_2\ge1),\quad Z(T_3)=(M_3\ge1),\]
+
+\[Z(T_4)=(M_4\ge50)\wedge(M_5\ge20)\wedge(M_6\ge1),\quad Z(T_5)=(M_6\ge1).\]
+
+Переходи $T_4$ та $T_5$ конфліктують за маркер у $P_6$. Якщо виконані обидві умови, запускається $T_4$, бо його пріоритет вищий. $T_5$ запускається, лише коли $Z(T_4)=0$.
+
+\subsection{Приклад обчислення станів}
+Нехай згенеровані затримки $T_1$ -- 42 хв, $T_2$ -- 25 хв та 45 хв. Тоді:
+\begin{itemize}
+\item $t=0$: входять $T_1$, $T_2$, $T_3$; $M=(0,0,0,0,0,0,0,0)$, $E=(42;\,25;\,15;\,\infty;\,\infty)$;
+\item $t=15$: виходить $T_3$, у $P_6$ з’являється маркер; $Z(T_4)=0$, тому запускається $T_5$ і маркер переходить у $P_8$;
+\item $t=25$: виходить $T_2$, $M_5=100$;
+\item $t=30$: знову спрацьовують $T_3$ та $T_5$, $M_8=2$;
+\item $t=42$: виходить $T_1$, $M_4=200$;
+\item $t=45$: виходить $T_3$, тепер $Z(T_4)=1$: входять маркери в $T_4$, $M_4=150$, $M_5=80$, $E_{T_4}=\{60\}$;
+\item $t=60$: виходить $T_4$, $M_7=1$; одночасно виходить $T_3$, і $T_4$ запускається знову.
+\end{itemize}
+
+\subsection{Матричні рівняння}
+Для розширеного маркірування $\mu(t)=M(t)+a^+\cdot v(t)$, де $v$ -- кількість активних каналів, маємо:
+\[\mu(t_n)=\mu(t_0)+a\cdot\gamma(t_n),\qquad \eta(t_n)=v(t_0)-v(t_n)+\gamma(t_n),\]
+де $\gamma$ та $\eta$ -- вектори кількості входів у переходи та виходів з них.
+
+\clearpage
+\section{Алгоритм імітації мережі масового обслуговування}
+
+\subsection{Формалізація}
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\pic at (2.75,2.1) {queue};
+\coordinate (a-in) at (2.4,2.1);
+\node[dev] (ad) at (4.199999999999999,2.1) {$K_1$};\draw (3.0999999999999996,2.1)--(ad);\coordinate (a-out) at (4.6499999999999995,2.1);\coordinate (a-b) at (4.199999999999999,1.35);
+\node at (4.199999999999999,1.35) {$t_1$};
+\coordinate (b-in) at (2.4,-1.4);
+\draw (2.4,-1.4)--(2.75,-1.4) (2.75,-0.25)--(2.75,-2.55) (4.35,-0.25)--(4.35,-2.55);\coordinate (b-out) at (4.35,-1.4);
+\node[dev] (b0) at (3.55,-0.25) {$K_1$};\draw (2.75,-0.25)--(b0)--(4.35,-0.25);
+\node[dev] (b1) at (3.55,-1.4) {$K_2$};\draw (2.75,-1.4)--(b1)--(4.35,-1.4);
+\node[dev] (b2) at (3.55,-2.55) {$K_3$};\draw (2.75,-2.55)--(b2)--(4.35,-2.55);
+\node at (3.55,-3.3) {$t_2$};
+\pic at (7.55,0) {queue};
+\node at (7.1000000000000005,0.66) {$max=10$};
+\coordinate (c-in) at (7.2,0);
+\draw (7.9,0)--(8.25,0) (8.25,1.15)--(8.25,-1.15) (9.85,1.15)--(9.85,-1.15);\coordinate (c-out) at (9.85,0);
+\node[dev] (c0) at (9.05,1.15) {$K_1$};\draw (8.25,1.15)--(c0)--(9.85,1.15);
+\node at (9.05,0.0) {$\vdots$};
+\node[dev] (c2) at (9.05,-1.15) {$K_6$};\draw (8.25,-1.15)--(c2)--(9.85,-1.15);
+\node at (9.05,-1.9) {$t_3$};
+\draw[->] (-1,0)--node[above]{$t_0$}(1.2,0);
+\draw(1.2,2.1)--(1.2,-1.4);
+\draw[->] (1.2,2.1)--(a-in);
+\draw[->] (1.2,-1.4)--(b-in);
+\draw (1.1,1.3) node[left]{$0{,}8$} (1.1,-.8) node[left]{$0{,}2$};
+\draw(a-out)-|(5.9,0);
+\draw(b-out)-|(5.9,0);
+\draw[->] (5.9,0)--(c-in);
+\draw[->] (c-out)--node[above,pos=.75]{$0{,}95$}(12.6,0);
+\draw[->] (10.6,0)--node[right,pos=.3]{$0{,}05$}(10.6,3.4)-|(1.9,2.3)--(2.4,2.3);
+\draw[dashed,->] (1.7,-1.4)--(1.7,-3) node[below]{відмова};
+\draw[dashed,->] (6.5,0)--(6.5,-1.8) node[below]{відмова};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Формалізація мережею масового обслуговування}\label{fig:m09}
+\end{figure}
+
+Часові затримки в умові не задані, тому вважаємо їх експоненціальними та задаємо як параметри: інтервал надходження $t_0=exp(2)$, час обслуговування $t_1=exp(1)$, $t_2=exp(3)$, $t_3=exp(6)$.
+
+Стан кожної СМО визначають довжина черги та моменти завершення обслуговування в каналах (для вільного каналу -- нескінченність). У моделі є дві події: надходження об’єкта та завершення обслуговування в СМО.
+
+\subsection{Алгоритм}
+Час просувається до найближчої події:
+\begin{enumerate}
+\item створити елемент надходження та три СМО, задати маршрути та початковий стан;
+\item знайти найменший момент наступної події $t_{next}$ серед усіх елементів;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути поточний час: $t_{curr}=t_{next}$;
+\item виконати події, час яких настав, і змінити стан моделі;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$, після чого вивести результат.
+\end{enumerate}
+
+Ці кроки реалізовані в таких методах:
+\begin{itemize}
+\item конструювання моделі -- \code{main()};
+\item просування модельного часу -- \code{simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{inAct()} та \code{outAct()} класів \code{Create} і \code{Process};
+\item вибір маршруту за ймовірністю -- \code{goNext()};
+\item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()}.
+\end{itemize}
+
+\Needspace*{8\baselineskip}
+\subsection{Код програми}
+\lstinputlisting{SimModel.java}
+
+У результаті імітації отримано:
+\begin{itemize}
+\item СМО1: середня черга 0,32, завантаження 0,43;
+\item СМО2: завантаження 0,10, ймовірність відмови 0,003;
+\item СМО3: середня черга 0,12, завантаження 0,52, відмов майже немає.
+\end{itemize}
+
+\end{document}

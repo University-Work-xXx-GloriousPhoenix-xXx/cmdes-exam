@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Мережа білета 9</text></name>
+<page id="object0">
+<place id="P1"><name><text>P1</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
+<place id="P4"><name><text>P4</text></name><graphics><position x="360" y="400"/></graphics></place>
+<place id="P2"><name><text>P2</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="580"/></graphics></place>
+<place id="P5"><name><text>P5</text></name><graphics><position x="360" y="580"/></graphics></place>
+<place id="P3"><name><text>P3</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="760"/></graphics></place>
+<place id="P6"><name><text>P6</text></name><graphics><position x="360" y="760"/></graphics></place>
+<place id="P7"><name><text>P7</text></name><graphics><position x="680" y="420"/></graphics></place>
+<place id="P8"><name><text>P8</text></name><graphics><position x="680" y="760"/></graphics></place>
+<transition id="T1"><name><text>T1</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>60.0</timeDelay><delayMeanValue>60.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="220" y="400"/></graphics></transition>
+<transition id="T2"><name><text>T2</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>30.0</timeDelay><delayMeanValue>30.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="220" y="580"/></graphics></transition>
+<transition id="T3"><name><text>T3</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>15.0</timeDelay><delayMeanValue>15.0</delayMeanValue></toolspecific><graphics><position x="220" y="760"/></graphics></transition>
+<transition id="T4"><name><text>T4</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>15.0</timeDelay><delayMeanValue>15.0</delayMeanValue><priority>1</priority></toolspecific><graphics><position x="560" y="420"/></graphics></transition>
+<transition id="T5"><name><text>T5</text></name><graphics><position x="560" y="760"/></graphics></transition>
+<arc id="a1" source="P1" target="T1"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="T1" target="P1"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="P2" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a4" source="T2" target="P2"><inscription><text>1</text></inscription></arc>
+<arc id="a5" source="P3" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="T3" target="P3"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="T3" target="P6"><inscription><text>1</text></inscription></arc>
+<arc id="a8" source="P6" target="T4"><inscription><text>1</text></inscription></arc>
+<arc id="a9" source="T4" target="P7"><inscription><text>1</text></inscription></arc>
+<arc id="a10" source="P6" target="T5"><inscription><text>1</text></inscription></arc>
+<arc id="a11" source="T5" target="P8"><inscription><text>1</text></inscription></arc>
+<arc id="a12" source="T1" target="P4"><inscription><text>200</text></inscription></arc>
+<arc id="a13" source="T2" target="P5"><inscription><text>100</text></inscription></arc>
+<arc id="a14" source="P4" target="T4"><inscription><text>50</text></inscription></arc>
+<arc id="a15" source="P5" target="T4"><inscription><text>20</text></inscription></arc>
+</page>
+</net>
+</pnml>
