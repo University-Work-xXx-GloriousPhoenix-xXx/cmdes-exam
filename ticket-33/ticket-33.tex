@@ -1,0 +1,268 @@
+% Збірка: xelatex ticket-33.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 33\par}
+
+\section{Експериментальні методи дослідження моделей систем}
+
+Експериментальне дослідження полягає в тому, що модель запускають при різних значеннях вхідних змінних (факторів) та аналізують значення вихідної змінної (відгуку). До цих методів належать факторний експеримент, регресійний і дисперсійний аналіз та методи оптимізації.
+
+\subsection{Тактичне планування}
+Тактичне планування визначає, скільки прогонів виконати і скільки має тривати один прогін.
+
+Відгук стохастичної моделі є випадковою величиною, тому виконують кілька прогонів і беруть середнє. Кількість прогонів $p$ визначають за нерівністю Чебишева або за центральною граничною теоремою:
+\[p\ge\frac{\sigma^2}{\varepsilon^2(1-\beta)},\qquad p\ge\frac{t^2\sigma^2}{\varepsilon^2},\]
+де $\sigma^2$ -- дисперсія відгуку, $\varepsilon$ -- точність, $\beta$ -- довірча ймовірність, $t$ -- аргумент функції Лапласа ($t=1{,}96$ для $\beta=0{,}95$). Наприклад, при $\sigma=\varepsilon$ і $\beta=0{,}95$ перша оцінка дає 20 прогонів, а друга -- 4.
+
+Тривалість прогону обирають так, щоб перехідний період мало впливав на результат. Для цього збільшують час моделювання або не враховують статистику перехідного періоду.
+
+\subsection{Стратегічне планування}
+Стратегічне планування визначає, які комбінації значень факторів досліджувати. У повному факторному експерименті типу $2^k$ кожний з $k$ факторів має два рівні і перевіряють усі $2^k$ комбінацій. Фактори нормалізують:
+\[x_i=\frac{X_i-X_{i0}}{\Delta_i},\]
+де $X_{i0}$ -- середина інтервалу значень фактора, $\Delta_i$ -- половина його довжини. Тоді рівні факторів дорівнюють --1 та +1.
+
+\subsection{Регресійний аналіз}
+Регресійний аналіз дає кількісну оцінку впливу факторів. Для двох факторів рівняння регресії має вигляд:
+\[y=b_0+b_1x_1+b_2x_2+b_{12}x_1x_2,\qquad b_j=\frac{1}{N}\sum_{i=1}^{N}x_{ij}\,y_i.\]
+
+Чим більше $|b_j|$, тим сильніше впливає фактор. Знак показує напрям впливу. Після розрахунку перевіряють відтворюваність експерименту (критерій Кочрена), значимість коефіцієнтів (критерій Стьюдента) та адекватність рівняння (критерій Фішера).
+
+\subsection{Дисперсійний аналіз}
+Дисперсійний аналіз дає якісну відповідь: впливає фактор чи не впливає. Порівнюють факторну дисперсію, яка пояснюється зміною фактора, та залишкову, яка пояснюється випадковістю:
+\[F=\frac{d_{\text{факт}}}{d_{\text{залиш}}}.\]
+
+Якщо $F>F_{\text{кр}}$, вплив фактора значимий.
+
+\subsection{Методи оптимізації}
+Щоб знайти найкращі значення параметрів, застосовують:
+\begin{itemize}
+\item метод найшвидшого підйому: за рівнянням регресії визначають напрямок, у якому відгук змінюється найшвидше, і рухаються вздовж нього;
+\item еволюційні методи: використовують відбір, схрещування та мутацію наборів параметрів, якщо факторів багато.
+\end{itemize}
+
+\clearpage
+\section{Універсальний алгоритм імітації мережі масового обслуговування}
+
+Універсальний алгоритм дозволяє імітувати мережу масового обслуговування (ММО) довільної структури. Щоб змінити модель, змінюють лише набір елементів та зв’язки між ними, а сам алгоритм залишається тим самим.
+
+\subsection{Принципи побудови}
+\begin{itemize}
+\item модельний час просувається до найближчої події;
+\item стан моделі змінюється способом, орієнтованим на події;
+\item використовується об’єктно-орієнтований підхід: кожний елемент мережі є об’єктом.
+\end{itemize}
+
+\subsection{Можливості алгоритму}
+\begin{itemize}
+\item багатоканальне обслуговування;
+\item обмежені та необмежені черги, відмови;
+\item розгалуження маршруту за ймовірністю або за пріоритетом, повернення на повторну обробку;
+\item вибір із черги за правилом FIFO або LIFO;
+\item блокування маршруту за умовою, що залежить від стану мережі та часу;
+\item різні закони розподілу часових затримок, зокрема емпіричний.
+\end{itemize}
+
+\subsection{Елементи}
+Клас \code{Element} описує спільні властивості. Клас \code{Create} моделює надходження, клас \code{Process} -- багатоканальну СМО. Для СМО зберігають момент завершення обслуговування в кожному каналі, а \code{tnext} дорівнює найменшому з них:
+
+\begin{lstlisting}
+void inAct() {
+    int i = findChannel(Double.MAX_VALUE);
+    if (i >= 0)
+        channel[i] = tcurr + delay.getAsDouble();
+    else if (queue < maxQueue)
+        queue++;
+    else
+        failure++;
+    updateTnext();
+}
+
+void outAct() {
+    quantity++;
+    int i = findChannel(tcurr);
+    channel[i] = Double.MAX_VALUE;
+    if (queue > 0) {
+        queue--;
+        channel[i] = tcurr + delay.getAsDouble();
+    }
+    updateTnext();
+    goNext();
+}
+\end{lstlisting}
+
+Метод \code{goNext()} обирає маршрут. Якщо сума ймовірностей менша за 1, об’єкт з рештою ймовірності залишає мережу:
+
+\begin{lstlisting}
+void goNext() {
+    double r = Math.random();
+    for (int i = 0; i < next.size(); i++) {
+        r -= probability.get(i);
+        if (r < 0) {
+            next.get(i).inAct();
+            return;
+        }
+    }
+}
+\end{lstlisting}
+
+За вибору маршруту за пріоритетом перевіряють маршрути в порядку зменшення пріоритету та обирають перший доступний.
+
+\subsection{Алгоритм імітації}
+\begin{enumerate}
+\item створити елементи мережі, задати їх параметри та маршрути;
+\item визначити найближчу подію: $t_{next}=\min_i t_{next,i}$;
+\item зібрати статистику кожного елемента за інтервал $t_{next}-t_{curr}$;
+\item просунути час: $t_{curr}=t_{next}$;
+\item виконати \code{outAct()} для елементів, подія яких настала;
+\item повторювати кроки 2--5 до завершення часу моделювання;
+\item обчислити середню довжину черг, завантаження пристроїв та ймовірність відмови.
+\end{enumerate}
+
+\subsection{Перевірка точності}
+Точність алгоритму оцінюють порівнянням з аналітичним розрахунком. Він можливий, якщо черги необмежені, затримки експоненціальні, маршрути обираються лише за ймовірностями, а блокування немає.
+
+\clearpage
+\section{Петрі-об’єктна модель клієнт-серверного застосування}
+
+За одиницю часу взято секунду. Інтервал між пакетами (50 хв = 3000 с) та час обробки зображення (2 с) мають експоненціальний розподіл, а збереження в базі даних триває 10 мкс = $10^{-5}$ с. Модель складається з трьох Петрі-об’єктів: «Відеокамери», «Сервер» та «База даних».
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[rounded corners,gray] (-0.9,-1.4) rectangle (6.5,1.8);\node[above right] at (-0.9,1.8) {Відеокамери};
+\draw[rounded corners,gray] (6.9,-3.4) rectangle (15,1.8);\node[above right] at (6.9,1.8) {Сервер};
+\draw[rounded corners,gray] (6.9,-7.3) rectangle (15,-4.3);\node[above right] at (6.9,-4.3) {База даних};
+\draw[->] (0.35,0.11)--(2.31,0.11);
+\draw[->] (2.31,-0.11)--(0.35,-0.11);
+\draw[->] (8.95,0.00)--(10.91,0.00);
+\draw[->] (11.09,0.00)--(13.25,0.00);
+\draw[->] (10.89,-1.95)--(10.89,-0.50);
+\draw[->] (11.11,-0.50)--(11.11,-1.95);
+\draw[->] (13.25,-6.00)--(11.09,-6.00);
+\draw[->] (10.91,-6.00)--(8.95,-6.00);
+\draw[->] (2.49,0.00)--(4.55,0.00);
+\node[fill=white,inner sep=1pt] at (3.52,0.00) {10};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Камери}}] at (0,0) {500};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буфер зображень}}] at (4.9,0) {};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буфер зображень}}] at (8.6,0) {};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Результати}}] at (13.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вільні канали}}] at (11,-2.3) {100};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Результати}}] at (13.6,-6) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Збережено}}] at (8.6,-6) {};
+\draw[dashed,gray] (5.25,0.00)--(8.25,0.00);
+\draw[dashed,gray] (13.60,-0.85)--(13.60,-5.65);
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження пакета\\$t=exp(3000)$}}] at (2.4,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обробка зображення\\$t=exp(2)$}}] at (11,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Збереження в БД\\$t=10^{-5}$}}] at (11,-6) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Петрі-об’єктна модель (сірим позначено спільні позиції)}\label{fig:33}
+\end{figure}
+
+Призначення Петрі-об’єктів:
+\begin{itemize}
+\item «Відеокамери»: 500 маркерів у позиції «Камери» відповідають 500 незалежним камерам. Перехід «Надходження пакета» повертає маркер камери та передає 10 маркерів у «Буфер зображень», бо в пакеті 10 зображень;
+\item «Сервер»: перехід «Обробка зображення» забирає зображення з буфера та один вільний канал. Каналів 100, тому одночасно обробляється не більше 100 зображень;
+\item «База даних»: перехід «Збереження в БД» записує результат. Обмеження на кількість одночасних записів в умові немає.
+\end{itemize}
+
+Об’єкти «Відеокамери» та «Сервер» з’єднані спільною позицією «Буфер зображень», а «Сервер» та «База даних» -- позицією «Результати».
+
+Величина буфера, що гарантує безвідмовну роботу сервера, дорівнює найбільшій кількості маркерів у позиції «Буфер зображень» за час моделювання.
+
+У результаті імітації (20 запусків по 10 діб) вона дорівнює 10, тобто достатньо буфера на один пакет: у середньому зайнято лише $500\cdot10/3000\cdot2\approx3{,}3$ каналу зі 100.
+
+\clearpage
+\section{Рівняння регресії відгуку моделі}
+
+Виконано повний факторний експеримент типу $2^3$: три фактори на двох рівнях, $N=8$ дослідів. Рівняння регресії з урахуванням взаємодії факторів:
+\[y=b_{0}+b_{1}x_1+b_{2}x_2+b_{3}x_3+b_{12}x_1x_2+b_{13}x_1x_3+b_{23}x_2x_3+b_{123}x_1x_2x_3.\]
+
+\subsection{Нормалізація факторів}
+Кожний фактор переводимо до рівнів --1 та +1:
+\[x_1=\frac{X_1-0{,}02}{0{,}01},\qquad x_2=\frac{X_2-42{,}5}{12{,}5},\qquad x_3=\frac{X_3-1}{0{,}5}.\]
+
+\subsection{Матриця планування}
+\begin{center}\setstretch{1}\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5pt}\begin{tabular}{|*{12}{c|}}\hline $X_1$&$X_2$&$X_3$&$x_0$&$x_1$&$x_2$&$x_3$&$x_1x_2$&$x_1x_3$&$x_2x_3$&$x_1x_2x_3$&$y$\\\hline $0{,}01$&$30$&$1{,}5$&$+$&$-$&$-$&$+$&$+$&$-$&$-$&$+$&$8$\\\hline $0{,}01$&$55$&$0{,}5$&$+$&$-$&$+$&$-$&$-$&$+$&$-$&$+$&$32$\\\hline $0{,}03$&$30$&$0{,}5$&$+$&$+$&$-$&$-$&$-$&$-$&$+$&$+$&$16$\\\hline $0{,}03$&$55$&$1{,}5$&$+$&$+$&$+$&$+$&$+$&$+$&$+$&$+$&$24$\\\hline $0{,}01$&$30$&$0{,}5$&$+$&$-$&$-$&$-$&$+$&$+$&$+$&$-$&$8$\\\hline $0{,}01$&$55$&$1{,}5$&$+$&$-$&$+$&$+$&$-$&$-$&$+$&$-$&$24$\\\hline $0{,}03$&$30$&$1{,}5$&$+$&$+$&$-$&$+$&$-$&$+$&$-$&$-$&$16$\\\hline $0{,}03$&$55$&$0{,}5$&$+$&$+$&$+$&$-$&$+$&$-$&$-$&$-$&$48$\\\hline\end{tabular}\end{center}
+
+Знаки «+» та «--» означають +1 та --1. Стовпці взаємодій є добутками стовпців відповідних факторів.
+
+\subsection{Розрахунок коефіцієнтів}
+\[b_j=\frac{1}{8}\sum_{i=1}^{8}x_{ij}\,y_i.\]
+
+\[\begin{aligned}b_{0}&=\tfrac{1}{8}(8+32+16+24+8+24+16+48)=22\\b_{1}&=\tfrac{1}{8}(-8-32+16+24-8-24+16+48)=4\\b_{2}&=\tfrac{1}{8}(-8+32-16+24-8+24-16+48)=10\\b_{3}&=\tfrac{1}{8}(8-32-16+24-8+24+16-48)=-4\\b_{12}&=\tfrac{1}{8}(8-32-16+24+8-24-16+48)=0\\b_{13}&=\tfrac{1}{8}(-8+32-16+24+8-24+16-48)=-2\\b_{23}&=\tfrac{1}{8}(-8-32+16+24+8+24-16-48)=-4\\b_{123}&=\tfrac{1}{8}(8+32+16+24-8-24-16-48)=-2\end{aligned}\]
+
+\subsection{Рівняння регресії}
+Підставляємо коефіцієнти:
+\[y=22+4x_1+10x_2-4x_3-2x_1x_3-4x_2x_3-2x_1x_2x_3.\]
+
+Перевірка для першого досліду ($x_1=-1,\;x_2=-1,\;x_3=1$):
+\[y=22-4-10-4+2+4-2=8.\]
+
+Значення збігається з результатом експерименту.
+
+\subsection{Висновки}
+\begin{itemize}
+\item найбільше на відгук впливає фактор $X_2$ ($b_2=10$): зі збільшенням $X_2$ від 30 до 55 відгук зростає в середньому на $2b_2=20$;
+\item фактор $X_1$ збільшує відгук ($b_1=4$), а фактор $X_3$ зменшує ($b_3=-4$);
+\item взаємодія $X_2$ та $X_3$ така ж за величиною ($b_{23}=-4$): за більшого $X_3$ вплив $X_2$ слабший;
+\item взаємодія факторів $X_1$ та $X_2$ не впливає на відгук ($b_{12}=0$).
+\end{itemize}
+
+Кількість коефіцієнтів дорівнює кількості дослідів, тому рівняння точно відтворює всі значення відгуку. Для перевірки значимості коефіцієнтів та адекватності потрібні повторні прогони в кожній точці.
+
+\end{document}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Клієнт-серверне застосування</text></name>
+<page id="object0">
+<name><text>Відеокамери</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><petriObject contentVisible="true" index="0" name="Відеокамери" priority="0"/></toolspecific>
+<place id="C"><name><text>Камери</text></name><initialMarking><text>500</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
+<transition id="T1"><name><text>Надходження пакета</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>3000.0</timeDelay><delayMeanValue>3000.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="260" y="400"/></graphics></transition>
+<referencePlace id="Br" ref="B"><name><text>Буфер зображень</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><referenceRole>fusion</referenceRole></toolspecific><graphics><position x="440" y="400"/></graphics></referencePlace>
+<arc id="a1" source="C" target="T1"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="T1" target="C"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="T1" target="Br"><inscription><text>10</text></inscription></arc>
+</page>
+<page id="object1">
+<name><text>Сервер</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><petriObject contentVisible="true" index="1" name="Сервер" priority="0"/></toolspecific>
+<place id="B"><name><text>Буфер зображень</text></name><graphics><position x="700" y="400"/></graphics></place>
+<place id="K"><name><text>Вільні канали</text></name><initialMarking><text>100</text></initialMarking><graphics><position x="860" y="560"/></graphics></place>
+<transition id="T2"><name><text>Обробка зображення</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>2.0</timeDelay><delayMeanValue>2.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="860" y="400"/></graphics></transition>
+<referencePlace id="Rr" ref="R"><name><text>Результати</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><referenceRole>fusion</referenceRole></toolspecific><graphics><position x="1060" y="400"/></graphics></referencePlace>
+<arc id="a4" source="B" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a5" source="T2" target="Rr"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="K" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="T2" target="K"><inscription><text>1</text></inscription></arc>
+</page>
+<page id="object2">
+<name><text>База даних</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><petriObject contentVisible="true" index="2" name="База даних" priority="0"/></toolspecific>
+<place id="R"><name><text>Результати</text></name><graphics><position x="1060" y="820"/></graphics></place>
+<transition id="T3"><name><text>Збереження в БД</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1e-05</timeDelay><delayMeanValue>1e-05</delayMeanValue></toolspecific><graphics><position x="860" y="820"/></graphics></transition>
+<place id="E"><name><text>Збережено</text></name><graphics><position x="700" y="820"/></graphics></place>
+<arc id="a8" source="R" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a9" source="T3" target="E"><inscription><text>1</text></inscription></arc>
+</page>
+</net>
+</pnml>
