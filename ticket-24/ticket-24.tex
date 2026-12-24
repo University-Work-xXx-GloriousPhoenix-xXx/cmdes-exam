@@ -1,0 +1,357 @@
+% Збірка: xelatex ticket-24.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 24\par}
+
+\section{Процес формалізації дискретно-подійної системи}
+
+Формалізація -- це перехід від словесного опису системи до її формальної моделі: схеми з елементів обраного формалізму, для яких задані всі параметри. За формальною моделлю потім складають алгоритм імітації.
+
+\subsection{Місце формалізації в процесі моделювання}
+\begin{enumerate}
+\item визначення мети та постановка задачі;
+\item формулювання концептуальної моделі: опис структури системи, змінних та мети дослідження;
+\item формалізація: вибір теоретичної бази та формальний опис системи;
+\item реалізація моделі, верифікація та оцінка адекватності;
+\item проведення експериментів і аналіз результатів.
+\end{enumerate}
+
+\subsection{Етапи формалізації}
+\begin{enumerate}
+\item виділити об’єкти, ресурси та зв’язки між ними;
+\item визначити стан системи та події, які його змінюють;
+\item обрати формалізм;
+\item представити процес елементами обраного формалізму;
+\item задати числові параметри: часові затримки, кількість ресурсів, ймовірності, пріоритети;
+\item задати початковий стан;
+\item визначити вихідні характеристики та формули для їх розрахунку.
+\end{enumerate}
+
+\subsection{Вибір формалізму}
+Мережа масового обслуговування зручна, якщо є об’єкти, які послідовно проходять обслуговування пристроями. Для неї визначають об’єкт обслуговування, СМО для кожної операції, кількість пристроїв, обмеження черг, маршрути та умови блокування. Вона проста, але всі події мають відбуватися з об’єктами, а кількість об’єктів під час обслуговування не змінюється.
+
+Стохастична мережа Петрі універсальніша. Подіям відповідають переходи, умовам -- позиції. Її обирають, якщо об’єкти використовують кілька ресурсів одночасно, збираються або діляться, а також якщо потрібно описати управління чи синхронізацію. Недолік -- велика кількість елементів.
+
+Петрі-об’єктну модель обирають для складних систем з однотипними частинами. Кожну частину описують окремою мережею Петрі, а об’єкти з’єднують спільними позиціями.
+
+\subsection{Приклад}
+Відділення банку: клієнти надходять у середньому через 2 хвилини, їх обслуговує один касир у середньому 1,5 хвилини, у черзі вміщується 5 осіб.
+
+Формалізація мережею масового обслуговування: об’єкт обслуговування -- клієнт, одна СМО з одним пристроєм, чергою $L_{max}=5$ та часом обслуговування $exp(1{,}5)$; надходження $exp(2)$.
+
+Формалізація мережею Петрі (рисунок \ref{fig:simple}): переходи «Надходження», «Стати в чергу», «Відмова», «Початок обслуговування» та «Обслуговування»; позиція «Вільні місця» з 5 маркерами обмежує чергу, а позиція «Касир вільний» з 1 маркером -- кількість каналів.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.71,0.11);
+\draw[->] (1.71,-0.11)--(0.35,-0.11);
+\draw[->] (1.89,0.00)--(3.25,0.00);
+\draw[->] (3.95,0.00)--(5.51,0.00);
+\draw[->] (5.69,0.00)--(7.25,0.00);
+\draw[->] (7.35,-1.75)--(5.69,-0.40);
+\draw[->] (7.95,0.00)--(9.51,0.00);
+\draw[->] (9.51,-0.40)--(7.85,-1.75);
+\draw[->] (9.69,0.00)--(11.25,0.00);
+\draw[->] (11.95,0.00)--(13.31,0.00);
+\draw[->] (13.49,0.00)--(14.85,0.00);
+\draw[->] (13.31,-0.40)--(11.82,-1.93);
+\draw[->] (11.36,-1.94)--(9.69,-0.40);
+\draw[->] (3.81,-0.28)--(5.51,-2.20);
+\draw[->] (5.69,-2.96)--(7.30,-3.62);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Генератор}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вхід}}] at (3.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга}}] at (7.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Клієнт\\у касира}}] at (11.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обслужені}}] at (15.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вільні місця}}] at (7.6,-2) {5};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Касир вільний}}] at (11.6,-2.2) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмови}}] at (7.6,-3.8) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження\\$t=exp(2)$}}] at (1.8,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Стати в чергу\\$t=0$, $c=1$}}] at (5.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Початок\\обслуговування\\$t=0$}}] at (9.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обслуговування\\$t=exp(1{,}5)$}}] at (13.4,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмова\\$t=0$}}] at (5.6,-2.6) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Формалізація відділення банку мережею Петрі}\label{fig:simple}
+\end{figure}
+
+Вихідні характеристики: середня черга дорівнює середній кількості маркерів у позиції «Черга», а ймовірність відмови -- відношенню кількості відмов до кількості клієнтів, що надійшли.
+
+\clearpage
+\section{Паралельні обчислення в імітаційному моделюванні}
+
+Імітаційне моделювання потребує багато обчислень: складні моделі мають багато подій, а для точного результату виконують багато прогонів. Паралельні обчислення дозволяють скоротити цей час.
+
+\subsection{Прискорення експериментальних досліджень}
+Це найпростіший спосіб, бо окремі прогони моделі незалежні:
+\begin{itemize}
+\item кілька прогонів однієї моделі виконують одночасно в різних потоках. Головний потік очікує їх завершення та обчислює середнє значення відгуку;
+\item моделі з різними значеннями параметрів виконують одночасно, наприклад у факторному експерименті або для елементів популяції еволюційного методу.
+\end{itemize}
+
+Приклад паралельного виконання прогонів:
+
+\begin{lstlisting}
+ExecutorService pool = Executors.newFixedThreadPool(4);
+List<Future<Double>> results = new ArrayList<>();
+for (int i = 0; i < runs; i++)
+    results.add(pool.submit(() -> new Model().simulate(time)));
+
+double sum = 0;
+for (Future<Double> f : results)
+    sum += f.get();
+pool.shutdown();
+double mean = sum / runs;
+\end{lstlisting}
+
+Кожний потік повинен мати власний об’єкт моделі та власний генератор випадкових чисел.
+
+\subsection{Графічний інтерфейс}
+Імітацію виконують в одному потоці, а виведення поточних результатів та анімацію -- в іншому. Тоді інтерфейс не блокується під час обчислень.
+
+\subsection{Прискорення одного прогону}
+Розпаралелити сам алгоритм імітації складніше, бо події пов’язані між собою та мають виконуватися в правильному порядку. Можливі такі варіанти:
+\begin{itemize}
+\item виконувати одночасно незалежні частини моделі. Знайти такі частини -- окрема складна задача;
+\item розпаралелити операції, що часто повторюються, наприклад перевірку умов запуску переходів. Накладні витрати на створення потоків зазвичай більші за виграш;
+\item виконувати окремі фрагменти моделі паралельно зі спільною змінною часу. Через постійну синхронізацію такий алгоритм працює повільніше за послідовний;
+\item виконувати фрагменти паралельно, кожний у своєму локальному часі. Цей варіант дає прискорення.
+\end{itemize}
+
+\subsection{Імітація в локальному часі}
+Модель ділять на фрагменти, наприклад Петрі-об’єкти. Кожний фрагмент виконується в окремому потоці та просуває власний час. Події, що надходять від інших фрагментів, вважаються зовнішніми, їх моменти зберігаються в буфері.
+
+Між двома послідовними зовнішніми подіями фрагмент може безпечно виконувати свої внутрішні події. Такий проміжок називають безпечним інтервалом. Якщо буфер порожній, потік очікує нової зовнішньої події.
+
+\subsection{Оцінка ефективності}
+Прискорення дорівнює відношенню часу послідовного алгоритму до часу паралельного:
+\[S=\frac{T_{\text{посл}}}{T_{\text{пар}}}.\]
+
+Паралельний алгоритм має давати такі самі результати імітації, як послідовний. Прискорення зростає зі складністю моделі, а для малих моделей накладні витрати на потоки можуть перевищити виграш.
+
+\clearpage
+\section{Алгоритм імітації мережі масового обслуговування}
+
+\subsection{Формалізація}
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\pic at (2.75,1.9) {queue};
+\coordinate (a-in) at (2.4,1.9);
+\draw (3.0999999999999996,1.9)--(3.4499999999999997,1.9) (3.4499999999999997,2.4749999999999996)--(3.4499999999999997,1.325) (5.05,2.4749999999999996)--(5.05,1.325);\coordinate (a-out) at (5.05,1.9);
+\node[dev] (a0) at (4.25,2.4749999999999996) {$K_1$};\draw (3.4499999999999997,2.4749999999999996)--(a0)--(5.05,2.4749999999999996);
+\node[dev] (a1) at (4.25,1.325) {$K_2$};\draw (3.4499999999999997,1.325)--(a1)--(5.05,1.325);
+\node at (4.25,0.575) {$t_1$};
+\coordinate (b-in) at (2.4,-1.5);
+\node[dev] (bd) at (3.5,-1.5) {$K_1$};\draw (2.4,-1.5)--(bd);\coordinate (b-out) at (3.95,-1.5);\coordinate (b-b) at (3.5,-2.25);
+\node at (3.5,-2.25) {};
+\node at (3.5,-.8) {$t_2$};\pic at (7.55,0) {queue};
+\node at (7.1000000000000005,0.66) {$max=7$};
+\coordinate (c-in) at (7.2,0);
+\draw (7.9,0)--(8.25,0) (8.25,1.15)--(8.25,-1.15) (9.85,1.15)--(9.85,-1.15);\coordinate (c-out) at (9.85,0);
+\node[dev] (c0) at (9.05,1.15) {$K_1$};\draw (8.25,1.15)--(c0)--(9.85,1.15);
+\node[dev] (c1) at (9.05,0.0) {$K_2$};\draw (8.25,0.0)--(c1)--(9.85,0.0);
+\node[dev] (c2) at (9.05,-1.15) {$K_3$};\draw (8.25,-1.15)--(c2)--(9.85,-1.15);
+\node at (9.05,-1.9) {$t_3$};
+\draw[->] (-1,0)--node[above]{$t_0$}(1.2,0);
+\draw(1.2,1.9)--(1.2,-1.5);
+\draw[->] (1.2,1.9)--(a-in);
+\draw[->] (1.2,-1.5)--(b-in);
+\draw (1.1,1.2) node[left]{$0{,}6$} (1.1,-.9) node[left]{$0{,}4$};
+\draw(a-out)-|(5.9,0);
+\draw(b-out)-|(5.9,0);
+\draw[->] (5.9,0)--(c-in);
+\draw[->] (c-out)--node[above,pos=.75]{$0{,}9$}(12.6,0);
+\draw[->] (10.6,0)--node[right,pos=.3]{$0{,}1$}(10.6,-3)-|(1.9,-1.7)--(2.4,-1.7);
+\draw[dashed,->] (2.4,-1.5)--(2.4,-2.3) node[below right,inner sep=1pt]{відмова};
+\draw[dashed,->] (6.5,0)--(6.5,-1.6) node[below]{відмова};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Формалізація мережею масового обслуговування}\label{fig:m24}
+\end{figure}
+
+Часові затримки в умові не задані, тому вважаємо їх експоненціальними та задаємо як параметри: інтервал надходження $t_0=exp(2)$, час обслуговування $t_1=exp(3)$, $t_2=exp(1)$, $t_3=exp(4)$.
+
+Стан кожної СМО визначають довжина черги та моменти завершення обслуговування в каналах (для вільного каналу -- нескінченність). У моделі є дві події: надходження об’єкта та завершення обслуговування в СМО.
+
+\subsection{Алгоритм}
+Час просувається до найближчої події:
+\begin{enumerate}
+\item створити елемент надходження та три СМО, задати маршрути та початковий стан;
+\item знайти найменший момент наступної події $t_{next}$ серед усіх елементів;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути поточний час: $t_{curr}=t_{next}$;
+\item виконати події, час яких настав, і змінити стан моделі;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$, після чого вивести результат.
+\end{enumerate}
+
+Ці кроки реалізовані в таких методах:
+\begin{itemize}
+\item конструювання моделі -- \code{main()};
+\item просування модельного часу -- \code{simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{inAct()} та \code{outAct()} класів \code{Create} і \code{Process};
+\item вибір маршруту за ймовірністю -- \code{goNext()};
+\item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()}.
+\end{itemize}
+
+\Needspace*{8\baselineskip}
+\subsection{Код програми}
+\lstinputlisting{SimModel.java}
+
+У результаті імітації отримано:
+\begin{itemize}
+\item СМО1: середня черга 0,22, завантаження 0,45;
+\item СМО2: завантаження 0,20, ймовірність відмови 0,20;
+\item СМО3: середня черга 0,70, завантаження 0,67, ймовірність відмови 0,007.
+\end{itemize}
+
+\clearpage
+\section{Стохастична мережа Петрі роботи порту}
+
+За одиницю часу взято годину. Величини, задані середнім значенням, мають експоненціальний розподіл, а задані у вигляді $a\pm b$ -- рівномірний, тобто $unif(a;\,b)$.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.81,0.11);
+\draw[->] (1.81,-0.11)--(0.35,-0.11);
+\draw[->] (1.99,0.00)--(3.35,0.00);
+\draw[->] (4.05,0.00)--(5.61,0.00);
+\draw[->] (5.79,0.00)--(7.25,0.00);
+\draw[->] (7.95,0.00)--(9.31,0.00);
+\draw[->] (9.49,0.00)--(10.85,0.00);
+\draw[->] (11.55,0.00)--(13.21,0.00);
+\draw[->] (13.39,0.00)--(14.85,0.00);
+\draw[->] (4.05,-9.00)--(5.61,-9.00);
+\draw[->] (5.79,-9.00)--(7.25,-9.00);
+\draw[->] (7.95,-9.00)--(9.31,-9.00);
+\draw[->] (9.49,-9.00)--(10.85,-9.00);
+\draw[->] (11.55,-9.00)--(13.21,-9.00);
+\draw[->] (13.30,-9.50)--(13.30,-10.95);
+\draw[->] (12.95,-11.30)--(8.59,-11.30);
+\draw[->,rounded corners=2pt] (8.41,-11.30)--(2.30,-11.30)--(2.30,-9.00)--(3.35,-9.00);
+\draw[->] (9.20,-2.12)--(5.79,-0.40);
+\draw[->] (9.19,-4.21)--(5.71,-0.47);
+\draw[->,dashed] (9.32,-6.00)--(5.79,-0.40);
+\draw[->] (9.65,-4.06)--(13.13,-0.33);
+\draw[->,dashed] (9.68,-6.00)--(13.21,-0.40);
+\draw[->] (5.87,-0.33)--(9.35,-4.06);
+\draw[->] (13.29,-0.47)--(9.81,-4.21);
+\draw[->] (13.21,-0.40)--(9.80,-2.12);
+\draw[->] (9.33,-2.60)--(5.79,-8.60);
+\draw[->] (9.36,-4.74)--(5.87,-8.67);
+\draw[->,dashed] (9.21,-6.50)--(5.79,-8.60);
+\draw[->] (9.81,-4.60)--(13.29,-8.53);
+\draw[->,dashed] (9.79,-6.50)--(13.21,-8.60);
+\draw[->] (5.71,-8.53)--(9.19,-4.60);
+\draw[->] (13.13,-8.67)--(9.64,-4.74);
+\draw[->] (13.21,-8.60)--(9.67,-2.60);
+\draw[->] (0.35,-5.20)--(1.81,-5.20);
+\draw[->] (1.99,-5.20)--(3.35,-5.20);
+\draw[->] (1.81,-7.00)--(0.23,-5.46);
+\draw[->] (3.48,-5.47)--(1.99,-7.00);
+\draw[->] (9.17,-6.46)--(2.01,-7.18);
+\draw[->] (1.97,-6.96)--(9.14,-6.24);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Надходження\\танкерів}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга\\основних}}] at (3.7,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Біля\\причалу}}] at (7.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Завантажені}}] at (11.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відпливли}}] at (15.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Місця\\в порту}}] at (9.5,-2.3) {4};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буксири}}] at (9.5,-4.4) {2};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Немає\\шторму}}] at (9.5,-6.3) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга\\додаткових}}] at (3.7,-9) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Біля\\причалу}}] at (7.6,-9) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Завантажені}}] at (11.2,-9) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{У рейсі}}] at (13.3,-11.3) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]left:{Очікування\\шторму}}] at (0,-5.2) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Шторм\\почався}}] at (3.7,-5.2) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Прибуття\\$t=exp(22)$}}] at (1.9,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Причалювання\\$t=exp(1)$}}] at (5.7,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Вантаження\\$t=unif(24;\,3)$}}] at (9.4,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Відчалювання\\$t=exp(1)$}}] at (13.3,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Причалювання\\$t=exp(1)$}}] at (5.7,-9) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Вантаження\\$t=unif(21;\,3)$}}] at (9.4,-9) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відчалювання\\$t=exp(1)$}}] at (13.3,-9) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Рейс до Англії\\$t=unif(240;\,24)$}}] at (8.5,-11.3) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Початок шторму\\$t=exp(50)$}}] at (1.9,-5.2) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Шторм\\$t=unif(5;\,2)$}}] at (1.9,-7.4) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Стохастична мережа Петрі роботи порту}\label{fig:24}
+\end{figure}
+
+Основні танкери (верхня частина мережі) прибувають у порт, причалюють, завантажуються та відпливають. Додаткові танкери (нижня частина) роблять те саме, але після відчалювання перевозять нафту в Англію та повертаються в чергу, тому їх завжди три.
+
+Обмеження задані позиціями:
+\begin{itemize}
+\item «Місця в порту» -- 4 маркерів. Танкер забирає маркер на початку причалювання та повертає після відчалювання;
+\item «Буксири» -- 2 маркери. Маркер потрібен для кожного причалювання та відчалювання;
+\item «Немає шторму» -- 1 маркер. Під час шторму маркера немає, тому нове причалювання або відчалювання не починається. Дуги від цієї позиції до переходів буксира інформаційні (пунктир): перехід перевіряє наявність маркера, але не забирає його.
+\end{itemize}
+
+Шторм моделює окремий цикл: перехід «Початок шторму» спрацьовує в середньому через 50 годин, а перехід «Шторм» забирає маркер з позиції «Немає шторму» на $5\pm2$ години. Операцію, яку буксир розпочав до шторму, він завершує.
+
+\subsection{Вихідна характеристика}
+Танкер перебуває в порту від початку причалювання до завершення відчалювання, тому середня кількість танкерів у порту дорівнює різниці між кількістю місць та середньою кількістю маркерів у позиції «Місця в порту»:
+\[\overline{K}=4-\frac{\sum_i M_i(\tx{Місця})\,\Delta t_i}{T_{mod}}.\]
+
+У результаті імітації середня кількість танкерів у порту дорівнює приблизно 1,46.
+
+\end{document}
