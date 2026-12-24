@@ -1,0 +1,298 @@
+% Збірка: xelatex ticket-34.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 34\par}
+
+\section{Дослідження властивостей мереж Петрі. Інваріанти мережі Петрі}
+
+Дослідження властивостей дозволяє зробити висновки про поведінку системи без імітації: чи не накопичуються ресурси необмежено, чи можливе взаємне блокування, чи повертається система в початковий стан.
+
+\subsection{Властивості}
+\begin{itemize}
+\item k-обмеженість: кількість маркерів у будь-якій позиції не перевищує $k$;
+\item досяжність: множина всіх маркірувань, які можна отримати з початкового;
+\item збереження: зважена сума маркерів залишається сталою, тобто ресурси не виникають і не зникають;
+\item активність: з будь-якого досяжного маркірування можна прийти до запуску будь-якого переходу, тобто взаємне блокування неможливе;
+\item циклічність: мережа може повернутися в початкове маркірування.
+\end{itemize}
+
+\subsection{Матричний метод}
+Для мережі складають матрицю входів $a^{-}$, матрицю виходів $a^{+}$ та матрицю змінювань $a=a^{+}-a^{-}$, рядки якої відповідають позиціям, а стовпці -- переходам. Рівняння станів:
+\[M'=M+a\cdot v,\]
+де $v$ -- вектор кількості запусків переходів.
+
+Досяжність. Якщо рівняння не має цілого невід’ємного розв’язку $v$, маркірування $M'$ недосяжне. Наявність розв’язку є необхідною, але не достатньою умовою.
+
+\subsection{S-інваріант}
+S-інваріант (інваріант стану) -- це розв’язок рівняння
+\[a^{T}\cdot w=0.\]
+
+Його отримують з умови збереження: $w^TM=w^TM'=w^T(M+a\cdot v)$ для будь-якого $v$. Мережа володіє властивістю збереження тоді й тільки тоді, коли існує S-інваріант, усі компоненти якого цілі додатні. Така мережа також обмежена.
+
+\subsection{T-інваріант}
+T-інваріант (інваріант функціонування) -- це розв’язок рівняння
+\[a\cdot v=0.\]
+
+Його отримують з умови $M'=M$. Функціонування мережі може бути циклічним, якщо існує ненульовий T-інваріант з цілими невід’ємними компонентами. Він показує, скільки разів має запуститися кожний перехід, щоб мережа повернулася в початкове маркірування.
+
+\subsection{Приклад}
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.32,0.14)--(2.41,0.77);
+\draw[->] (2.59,0.77)--(4.68,0.14);
+\draw[->] (4.68,-0.14)--(2.59,-0.77);
+\draw[->] (2.41,-0.77)--(0.32,-0.14);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]left:{$P_1$}}] at (0,0) {2};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{$P_2$}}] at (5,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_1$}}] at (2.5,1.1) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$T_2$}}] at (2.5,-1.1) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа Петрі для дослідження інваріантів}\label{fig:inv}
+\end{figure}
+
+Мережа на рисунку \ref{fig:inv} описує роботу двох пристроїв, які циклічно виконують завдання та відновлюються. Матриця змінювань та рівняння:
+\[a=\begin{pmatrix}-1&1\\1&-1\end{pmatrix},\qquad a^Tw=0\Rightarrow w_1=w_2,\qquad a\cdot v=0\Rightarrow v_1=v_2.\]
+
+S-інваріант $w=(1,\,1)^T$: сума $M_1+M_2=2$ стала, тому мережа збережувана та 2-обмежена. T-інваріант $v=(1,\,1)^T$: після одного запуску $T_1$ та одного запуску $T_2$ мережа повертається в початкове маркірування.
+
+\subsection{Дерево досяжності}
+Дерево починається з початкового маркірування. З кожної вершини виходять дуги для всіх переходів, які можуть запуститися. Гілка закінчується термінальним маркіруванням (жоден перехід не запускається) або дублюючим (уже є в дереві). Символ $\omega$ позначає позицію, у якій кількість маркерів необмежено зростає.
+
+\subsection{Порівняння методів}
+\begin{itemize}
+\item обмеженість: досліджують деревом досяжності; мережа обмежена, якщо в дереві немає символу $\omega$;
+\item збереження: можна дослідити обома методами;
+\item досяжність: матричний метод дає лише необхідну умову, а дерево показує всі досяжні маркірування;
+\item циклічність: досліджують за допомогою T-інваріантів;
+\item взаємне блокування: на нього вказують термінальні вершини дерева.
+\end{itemize}
+
+\clearpage
+\section{Алгоритм імітації на основі подійного представлення та просування часу до найближчої події}
+
+Подія -- це миттєва зміна стану системи. За подійного представлення функціонування системи описують переліком подій. Для кожної події визначають, як вона змінює стан моделі та які наступні події планує.
+
+Просування часу до найближчої події означає, що модельний час одразу переходить у момент наступної запланованої події. Між подіями стан не змінюється, тому жодна зміна не втрачається, а зайвих обчислень немає.
+
+\subsection{Дані алгоритму}
+Для роботи алгоритму зберігають:
+\begin{itemize}
+\item поточний модельний час $t_{curr}$;
+\item момент найближчого виникнення кожної події. Якщо подія не очікується, він дорівнює нескінченності (\code{Double.MAX\_VALUE});
+\item змінні стану моделі;
+\item змінні для накопичення статистики.
+\end{itemize}
+
+\subsection{Кроки алгоритму}
+\begin{enumerate}
+\item задати початковий стан і моменти перших подій;
+\item визначити найближчу подію: $t_{next}=\min_i t_i$;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути час: $t_{curr}=t_{next}$;
+\item виконати дії, що відповідають події;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$;
+\item вивести результати.
+\end{enumerate}
+
+\subsection{Приклад: одноканальна СМО}
+Стан моделі описують стан пристрою \code{state} (0 -- вільний, 1 -- зайнятий) та довжина черги \code{queue}. Є дві події.
+
+Подія «Надходження»:
+\begin{itemize}
+\item запланувати наступне надходження;
+\item якщо пристрій вільний, зайняти його та запланувати завершення обслуговування;
+\item інакше збільшити чергу на 1, а якщо місця в черзі немає -- кількість відмов.
+\end{itemize}
+
+Подія «Завершення обслуговування»:
+\begin{itemize}
+\item звільнити пристрій, збільшити кількість обслугованих;
+\item якщо черга не порожня, зменшити її на 1, зайняти пристрій і запланувати наступне завершення.
+\end{itemize}
+
+Програмна реалізація, у якій \code{t0} і \code{t1} -- моменти цих подій:
+
+\begin{lstlisting}
+void simulate(double timeModeling) {
+    while (tcurr < timeModeling) {
+        tnext = Math.min(t0, t1);
+        meanQueue += queue * (tnext - tcurr);
+        tcurr = tnext;
+        if (tcurr == t1)
+            event1();
+        else
+            event0();
+    }
+}
+
+void event0() {
+    t0 = tcurr + getDelayCreate();
+    if (state == 0) {
+        state = 1;
+        t1 = tcurr + getDelayProcess();
+    } else if (queue < maxQueue) {
+        queue++;
+    } else {
+        failure++;
+    }
+}
+
+void event1() {
+    numProcess++;
+    state = 0;
+    t1 = Double.MAX_VALUE;
+    if (queue > 0) {
+        queue--;
+        state = 1;
+        t1 = tcurr + getDelayProcess();
+    }
+}
+\end{lstlisting}
+
+Якщо кілька подій припадають на один момент часу, їх виконують за пріоритетом. У прикладі спочатку завершується обслуговування, а потім обробляється надходження.
+
+\clearpage
+\section{Стохастична мережа Петрі комутаційного вузла}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.81,0.11);
+\draw[->] (1.81,-0.11)--(0.35,-0.11);
+\draw[->] (1.99,0.00)--(3.55,0.00);
+\draw[->] (3.90,0.35)--(3.90,2.10);
+\draw[->] (3.99,2.60)--(6.05,2.60);
+\draw[->] (4.25,0.00)--(7.51,0.00);
+\draw[->] (7.69,0.00)--(10.05,0.00);
+\draw[->] (4.01,-5.05)--(7.42,-0.34);
+\draw[->] (7.60,-0.46)--(4.19,-5.17);
+\draw[->] (4.18,-0.21)--(7.51,-2.30);
+\draw[->] (7.69,-2.70)--(10.05,-2.70);
+\draw[->] (4.12,-5.10)--(7.45,-3.01);
+\draw[->] (7.57,-3.19)--(4.25,-5.28);
+\draw[->] (4.10,-0.29)--(7.51,-5.00);
+\draw[->] (7.69,-5.40)--(10.05,-5.40);
+\draw[->] (4.25,-5.29)--(7.51,-5.29);
+\draw[->] (7.51,-5.51)--(4.25,-5.51);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вільні місця\\в буфері}}] at (3.9,-5.4) {4};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Порт 1}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Пакет\\з порту 1}}] at (3.9,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Вихід\\порту 2}}] at (10.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Вихід\\порту 3}}] at (10.4,-2.7) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Вихід\\порту 4}}] at (10.4,-5.4) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Втрачені}}] at (6.4,2.6) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження\\$t_1$}}] at (1.9,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Втрата пакета\\$t=0$}}] at (3.9,2.6) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above right:{Передача 1--2\\$t_5$, $c=1$, $b=1/3$}}] at (7.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above right:{Передача 1--3\\$t_5$, $c=1$, $b=1/3$}}] at (7.6,-2.7) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above right:{Передача 1--4\\$t_5$, $c=1$, $b=1/3$}}] at (7.6,-5.4) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Стохастична мережа Петрі комутаційного вузла (показано порт 1)}\label{fig:34}
+\end{figure}
+
+Пакети надходять у порти 1--4 з часовими затримками $t_1$, $t_2$, $t_3$, $t_4$, а передача пакета з одного порту в інший триває $t_5$. На рисунку показано фрагмент для порту 1. Для портів 2, 3 та 4 фрагменти такі самі, змінюються тільки затримка надходження та номери вихідних портів. Спільними для всіх портів є позиції «Вільні місця в буфері», «Втрачені» та «Вихід порту».
+\begin{itemize}
+\item вибір вихідного порту: три переходи «Передача» конфліктують за пакет і мають однакову ймовірність запуску $b=1/3$;
+\item буфер: 4 маркери в позиції «Вільні місця в буфері». Пакет займає місце на початку передачі та звільняє після її завершення;
+\item втрата пакета: переходи «Передача» мають вищий пріоритет ($c=1$), ніж «Втрата пакета». Тому пакет втрачається тільки тоді, коли вільних місць у буфері немає.
+\end{itemize}
+
+Частка втрачених пакетів дорівнює відношенню кількості маркерів у позиції «Втрачені» до загальної кількості пакетів:
+\[P_{\tx{втр}}=\frac{M(\tx{Втрачені})}{M(\tx{Втрачені})+\sum_{j=1}^{4}M(\tx{Вихід порту }j)}.\]
+
+\clearpage
+\section{Розрахунок критерію Фішера}
+
+Фактор має $k=2$ рівні ($a$ та $b$), для кожного виконано $p=4$ прогони.
+
+\begin{center}\setstretch{1}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|c|c|}\hline
+Рівень & 1 & 2 & 3 & 4 & Середнє\\\hline
+$a$ & 3 & 5 & 4 & 1 & 3,25\\\hline
+$b$ & 4 & 1 & 6 & 6 & 4,25\\\hline
+\end{tabular}\end{center}
+
+Загальне середнє:
+\[\overline{y}=\frac{3{,}25+4{,}25}{2}=3{,}75.\]
+
+\subsection{Факторна дисперсія}
+Сума квадратів відхилень середніх значень рівнів від загального середнього:
+\[S_{\tx{факт}}=p\sum_{j}(\overline{y}_j-\overline{y})^2=4\cdot\bigl((3{,}25-3{,}75)^2+(4{,}25-3{,}75)^2\bigr)=2.\]
+
+Кількість ступенів вільності $k-1=1$, тому
+\[d_{\tx{факт}}=\frac{S_{\tx{факт}}}{k-1}=\frac{2}{1}=2.\]
+
+\subsection{Залишкова дисперсія}
+Сума квадратів відхилень значень від середнього свого рівня:
+\[\begin{aligned}S_a&=(3-3{,}25)^2+(5-3{,}25)^2+(4-3{,}25)^2+(1-3{,}25)^2=8{,}75,\\ S_b&=(4-4{,}25)^2+(1-4{,}25)^2+(6-4{,}25)^2+(6-4{,}25)^2=16{,}75,\\ S_{\tx{залиш}}&=8{,}75+16{,}75=25{,}5.\end{aligned}\]
+
+Кількість ступенів вільності $k(p-1)=6$, тому
+\[d_{\tx{залиш}}=\frac{S_{\tx{залиш}}}{k(p-1)}=\frac{25{,}5}{6}=4{,}25.\]
+
+Перевірка: загальна сума квадратів $S_{\tx{заг}}=\sum(y-3{,}75)^2=27{,}5=2+25{,}5$.
+
+\subsection{Критерій Фішера}
+\[F=\frac{d_{\tx{факт}}}{d_{\tx{залиш}}}=\frac{2}{4{,}25}\approx0{,}47.\]
+
+Критичне значення для рівня значимості 0,05 та ступенів вільності 1 і 6: $F_{\tx{кр}}=5{,}99$.
+
+Оскільки $F=0{,}47<F_{\tx{кр}}=5{,}99$, вплив фактора на відгук моделі незначимий: різниця між середніми 3,25 та 4,25 пояснюється випадковістю результатів прогонів.
+
+\end{document}
