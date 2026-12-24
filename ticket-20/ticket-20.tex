@@ -106,11 +106,11 @@
 \clearpage
 \section{Загальні складові сучасного програмного забезпечення з імітаційного моделювання}
 
-Сучасне програмне забезпечення з імітаційного моделювання охоплює весь процес роботи з моделлю: побудову, запуск, збір статистики, експерименти та представлення результатів. Приклади: GPSS, Arena, Simio, AnyLogic, CPN Tools, PetriObjModelPaint.
+Сучасне програмне забезпечення з імітаційного моделювання охоплює весь процес роботи з моделлю: побудову, запуск, збір статистики, експерименти та представлення результатів. Приклади: GPSS, Simio, AnyLogic, CPN Tools, PetriObjModelPaint.
 
 \subsection{Основні складові}
 \begin{itemize}
-\item комплекс елементів для складання моделей. Це блоки або об’єкти, з яких будують модель. Наприклад, модулі Create, Process, Decide в Arena, блоки GENERATE, SEIZE в GPSS, позиції та переходи в CPN Tools;
+\item комплекс елементів для складання моделей. Це блоки або об’єкти, з яких будують модель. Наприклад, об’єкти Source, Server, Sink у Simio, блоки GENERATE, SEIZE в GPSS, позиції та переходи в CPN Tools;
 \item графічний редактор для складання, редагування та збереження моделі. Зазвичай він перевіряє правильність з’єднань і дозволяє створювати ієрархічні моделі;
 \item алгоритм імітації, який просуває модельний час і змінює стан моделі, та генератори випадкових величин;
 \item модуль збору статистичних даних: стандартний набір характеристик (довжини черг, завантаження ресурсів, час очікування) або налаштований користувачем;
@@ -198,59 +198,65 @@
 У результаті імітації середній час очікування становить близько 96 с у першому напрямку та 86 с у другому.
 
 \clearpage
-\section{Модель системи в Arena}
+\section{Модель системи в Simio}
 
 Система складається з трьох СМО. СМО 1 одноканальна без черги з відмовами, СМО 2 двоканальна з необмеженою чергою, СМО 3 одноканальна з чергою не більше $L_{max}$ та відмовами. Після СМО 3 з імовірністю 0,05 вимога повертається в чергу СМО 2.
+
+Модель складаємо з об’єктів бібліотеки Standard Library та з’єднуємо миттєвими зв’язками Connector.
 
 \begin{figure}[H]\centering
 \begin{adjustbox}{max width=\textwidth}
 \begin{tikzpicture}
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (a) at (0,0) {Create 1\\Надходження};
-\node[draw,diamond,aspect=2,inner sep=1pt,align=center,inner sep=4pt,font=\footnotesize] (b) at (3.6,0) {Decide 1\\$K_1$ вільний?};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (c) at (7.4,0) {Process 1\\$K_1$};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (d) at (10.8,0) {Process 2\\$K_2$};
-\node[draw,diamond,aspect=2,inner sep=1pt,align=center,inner sep=4pt,font=\footnotesize] (e) at (10.8,-2.6) {Decide 2\\є місце?};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (f) at (7,-2.6) {Process 3\\$K_3$};
-\node[draw,diamond,aspect=2,inner sep=1pt,align=center,inner sep=4pt,font=\footnotesize] (g) at (3.4,-2.6) {Decide 3\\$5\%$};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (h) at (0,-2.6) {Dispose 3\\Обслужені};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (i) at (3.6,2.3) {Dispose 1\\Відмови СМО 1};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (j) at (10.8,-4.8) {Dispose 2\\Відмови СМО 3};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (a) at (0,0) {Arrivals\\(Source)};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (b) at (3.4,0) {K1\\(Server)};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (c) at (6.8,0) {K2\\(Server)};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (d) at (10.2,0) {K3\\(Server)};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (e) at (13.8,0) {Served\\(Sink)};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (f) at (3.4,-2.1) {Denied1\\(Sink)};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (g) at (10.2,-2.1) {Denied3\\(Sink)};
 \draw[->] (a)--(b);
-\draw[->] (b)--node[above,font=\footnotesize]{True}(c);
-\draw[->] (b)--node[right,font=\footnotesize]{False}(i);
+\draw[->] (b)--(c);
 \draw[->] (c)--(d);
-\draw[->] (d)--(e);
-\draw[->] (e)--node[above,font=\footnotesize]{True}(f);
-\draw[->] (e)--node[right,font=\footnotesize]{False}(j);
-\draw[->] (f)--(g);
-\draw[->] (g)--node[above,font=\footnotesize]{False}(h);
-\draw[->] (g)--node[right,font=\footnotesize]{True}(3.4,-5.8)-|(13,0)--(d);
+\draw[->] (d)--node[above,font=\footnotesize]{$0{,}95$}(e);
+\draw[->] (a)|-(f);
+\draw[->] (c)|-(g);
+\draw[->] (d.north)--(10.2,1.4)--node[above,font=\footnotesize]{$0{,}05$}(6.8,1.4)--(c.north);
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Модель системи в Arena}\label{fig:a20}
+\caption{Модель системи в Simio}\label{fig:s20}
 \end{figure}
 
-\subsection{Параметри модулів}
+\subsection{Властивості об’єктів}
 \begin{itemize}
-\item Create 1: Type -- Random (Expo), Value -- $1/\lambda$, Entities per Arrival -- 1;
-\item Decide 1: Type -- 2-way by Condition, умова \code{NR(K1) == 0}. Якщо канал зайнятий, вимога прямує в Dispose 1;
-\item Process 1: Action -- Seize Delay Release, ресурс K1, Delay Type -- Expression, \code{EXPO(1/mu1)};
-\item Process 2: Action -- Seize Delay Release, ресурс K2, \code{EXPO(1/mu2)}. Черга необмежена і створюється автоматично;
-\item Decide 2: Type -- 2-way by Condition, умова \code{NQ(Process 3.Queue) < Lmax || NR(K3) == 0}. Якщо вона не виконана, вимога прямує в Dispose 2;
-\item Process 3: Action -- Seize Delay Release, ресурс K3, \code{EXPO(1/mu3)};
-\item Decide 3: Type -- 2-way by Chance, Percent True -- 5\%. Вихід True повертає вимогу в Process 2, а вихід False веде в Dispose 3.
+\item Arrivals (Source): Interarrival Time -- \code{Random.Exponential(1/Lambda)}, Entities Per Arrival -- 1;
+\item K1 (Server): Initial Capacity -- 1, Input Buffer Capacity -- 0, Processing Time -- \code{Random.Exponential(1/Mu1)};
+\item K2 (Server): Initial Capacity -- 2, Input Buffer Capacity -- Infinity, Processing Time -- \code{Random.Exponential(1/Mu2)};
+\item K3 (Server): Initial Capacity -- 1, Input Buffer Capacity -- Infinity, Processing Time -- \code{Random.Exponential(1/Mu3)}. Довжину черги обмежують ваги зв’язків;
+\item Served (Sink) -- обслужені вимоги;
+\item Denied1 та Denied3 (Sink) -- вимоги, що отримали відмову в СМО 1 та СМО 3.
 \end{itemize}
 
-У модулі даних Resource задають місткість (Capacity): K1 -- 1, K2 -- 2, K3 -- 1. Функція NR повертає кількість зайнятих каналів ресурсу, а NQ -- довжину черги.
+Значення \code{Lambda}, \code{Mu1}, \code{Mu2}, \code{Mu3} та \code{Lmax} задаємо як властивості моделі (Properties), щоб змінювати їх в експерименті.
 
-Значення $\lambda$, $\mu_1$, $\mu_2$, $\mu_3$ та $L_{max}$ задають числами або через модуль Variable.
+\subsection{Вибір маршруту}
+У вихідних вузлах Arrivals, K2 та K3 задаємо правило Outbound Link Rule -- By Link Weight. Ваги зв’язків (Selection Weight):
+\begin{itemize}
+\item Arrivals -- K1: \code{K1.Capacity.Remaining > 0};
+\item Arrivals -- Denied1: \code{K1.Capacity.Remaining == 0};
+\item K2 -- K3: \code{K3.InputBuffer.Contents.NumberWaiting < Lmax};
+\item K2 -- Denied3: \code{K3.InputBuffer.Contents.NumberWaiting >= Lmax};
+\item K3 -- Served: 0,95;
+\item K3 -- K2: 0,05.
+\end{itemize}
+
+Умова дорівнює 1, якщо вона виконана, та 0, якщо ні. Тому вимога прямує в СМО тільки тоді, коли є вільний канал або місце в черзі, а інакше отримує відмову.
 
 \subsection{Запуск та результати}
-У Run Setup задають тривалість прогону, кількість прогонів і час розгону. Зі звітів визначають:
+Задаємо тривалість прогону та час розгону, створюємо експеримент з кількома реплікаціями. Зі звіту Pivot Grid визначаємо:
 \begin{itemize}
-\item середню довжину та час очікування в чергах (розділ Queue);
-\item завантаження каналів (розділ Resource);
-\item кількість відмов -- за лічильниками модулів Dispose 1 та Dispose 2. Ймовірність відмови дорівнює їх відношенню до кількості вимог, що надійшли до відповідної СМО.
+\item середню довжину черг (InputBuffer, Content, NumberInStation) та час очікування (InputBuffer, HoldingTime, TimeInStation);
+\item завантаження каналів (Capacity, ScheduledUtilization);
+\item кількість відмов -- кількість сутностей, що увійшли в Denied1 та Denied3 (Throughput, NumberEntered). Ймовірність відмови дорівнює відношенню цієї кількості до кількості вимог, що надійшли до відповідної СМО.
 \end{itemize}
 
 \end{document}
