@@ -1,0 +1,365 @@
+% Збірка: xelatex ticket-12.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 12\par}
+
+\section{Верифікація алгоритму імітації}
+
+Верифікація алгоритму імітації -- це перевірка його відповідності задуму моделювання, тобто формальній моделі системи. Її виконують після програмної реалізації і до проведення експериментів.
+
+Верифікацію слід відрізняти від перевірки адекватності. Верифікація показує, чи правильно працює програма відносно формальної моделі, а адекватність -- чи відповідають результати моделі даним реальної системи.
+
+\subsection{Основний спосіб}
+Змінюють значення вхідної змінної та спостерігають, як змінюються вихідні. Якщо реакція моделі відповідає логіці системи, алгоритм вважають правильним. Для одноканальної СМО очікують таке:
+\begin{itemize}
+\item збільшення інтервалу між надходженнями зменшує чергу, завантаження та ймовірність відмови;
+\item збільшення часу обслуговування збільшує чергу та завантаження;
+\item збільшення обмеження черги зменшує ймовірність відмови, але збільшує середню чергу.
+\end{itemize}
+
+Результати записують у таблицю, у кожному рядку якої змінено одну вхідну змінну:
+
+\begin{center}\setstretch{1}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|c|c|}\hline
+$t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня черга & Завантаження & Ймовірність відмови\\\hline
+2 & 1 & 5 & 0,45 & 0,50 & 0,008\\\hline
+1 & 1 & 5 & 2,14 & 0,86 & 0,143\\\hline
+2 & 2 & 5 & 2,14 & 0,86 & 0,143\\\hline
+1 & 1 & 1 & 0,33 & 0,67 & 0,333\\\hline
+\end{tabular}\end{center}
+
+Дані таблиці отримані для експоненціальних затримок. Якщо надходження частіше або обслуговування довше, черга, завантаження та ймовірність відмови зростають. Менша черга збільшує кількість відмов. Отже, модель реагує правильно.
+
+\subsection{Додаткові способи}
+\begin{itemize}
+\item перегляд протоколу подій: на кожному кроці виводять час, подію та стан моделі й перевіряють правильність переходів;
+\item перевірка балансу: кількість об’єктів, що надійшли, дорівнює сумі обслугованих, тих, що отримали відмову, та тих, що залишилися в системі;
+\item граничні випадки: наприклад, за дуже великого інтервалу надходження черга має бути нульовою;
+\item детерміновані затримки: результат можна порахувати вручну;
+\item порівняння з аналітичним розрахунком, якщо він можливий;
+\item перевірка окремих частин: спочатку тестують один елемент, потім усю мережу.
+\end{itemize}
+
+\subsection{Порядок верифікації}
+\begin{enumerate}
+\item обрати вхідні змінні та діапазон їх значень;
+\item для кожного набору виконати прогін достатньої тривалості або кілька прогонів;
+\item занести результати в таблицю;
+\item порівняти зміни вихідних змінних з очікуваними;
+\item якщо є розбіжності, знайти помилку за протоколом подій, виправити її та повторити перевірку.
+\end{enumerate}
+
+\clearpage
+\section{Моделювання в Arena Rockwell Software}
+
+Arena -- програмне забезпечення компанії Rockwell Automation для імітаційного моделювання дискретно-подійних систем. Воно ґрунтується на мові моделювання SIMAN. Модель будують як блок-схему процесу: модулі перетягують у робоче поле, з’єднують за логікою процесу та задають їх параметри.
+
+\subsection{Інтерфейс}
+Вікно програми складається з трьох частин:
+\begin{itemize}
+\item вікно проєкту з панелями модулів Basic Process, Advanced Process, Reports та Navigate;
+\item вікно робочого поля, де розміщують блок-схему та анімацію;
+\item вікно властивостей модулів, де задають параметри у вигляді таблиці.
+\end{itemize}
+
+\subsection{Основні модулі}
+\begin{itemize}
+\item Create -- створює вимоги. Задають тип потоку (Random, Constant, Schedule, Expression), інтервал між надходженнями, кількість вимог за одне надходження;
+\item Process -- обробка вимоги. Задають дію (Delay, Seize Delay, Seize Delay Release, Delay Release), ресурси та закон розподілу часу. Черга перед ресурсом створюється автоматично;
+\item Decide -- розгалуження маршруту за ймовірністю (by Chance) або за умовою (by Condition);
+\item Batch -- групує кілька вимог в одну;
+\item Separate -- створює копії вимоги або розділяє групу;
+\item Assign -- присвоює значення змінним та атрибутам вимоги;
+\item Record -- збирає статистику: лічильники, інтервали часу;
+\item Dispose -- видаляє вимоги з моделі.
+\end{itemize}
+
+Модулі даних Entity, Queue, Resource, Variable та Schedule описують типи вимог, черги, ресурси, змінні та розклади. Наприклад, у модулі Resource задають кількість каналів СМО (Capacity).
+
+\subsection{Етапи створення моделі}
+\begin{enumerate}
+\item розмістити модулі та з’єднати їх у послідовності, що відповідає процесу;
+\item задати параметри модулів, ресурсів та черг;
+\item у вікні Run Setup задати тривалість прогону, кількість прогонів (Replications), час розгону (Warm-up Period) та одиниці часу;
+\item за потреби додати анімацію: зображення вимог, ресурсів, черг, графіки;
+\item запустити модель та проаналізувати звіти.
+\end{enumerate}
+
+\subsection{Приклад: одноканальна СМО}
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (a) at (0,0) {Create 1};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (b) at (3.4,0) {Process 1};
+\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (c) at (6.8,0) {Dispose 1};
+\draw[->] (a)--(b);
+\draw[->] (b)--(c);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Модель одноканальної СМО в Arena}\label{fig:arenasmo}
+\end{figure}
+
+Для моделі на рисунку \ref{fig:arenasmo} у модулі Create задають Random (Expo) із середнім інтервалом надходження, у модулі Process -- дію Seize Delay Release, ресурс з місткістю 1 та час обслуговування. Якщо черга обмежена, перед Process додають модуль Decide з умовою на довжину черги \code{NQ(Process 1.Queue)}: вимоги, для яких умова не виконана, прямують у Dispose як відмови.
+
+\subsection{Результати моделювання}
+Звіти формуються автоматично і містять середні, мінімальні та максимальні значення:
+\begin{itemize}
+\item часу перебування та очікування вимог;
+\item довжини черг;
+\item завантаження ресурсів;
+\item кількості вимог, що надійшли та вийшли.
+\end{itemize}
+
+\subsection{Переваги}
+\begin{itemize}
+\item модель будують з готових блоків без програмування;
+\item складну модель можна зробити ієрархічною за допомогою підмоделей (Submodel);
+\item є засоби анімації та детальні звіти;
+\item додаткові програми допомагають визначити закон розподілу даних (Input Analyzer), порівняти варіанти моделі (Process Analyzer) та знайти оптимальні параметри (OptQuest).
+\end{itemize}
+
+\clearpage
+\section{Дерево досяжності мережі Петрі}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.30,1.32)--(2.41,0.40);
+\draw[->] (0.30,-1.32)--(2.41,-0.40);
+\draw[->] (2.59,0.00)--(4.65,0.00);
+\draw[->] (5.00,-0.35)--(5.00,-2.10);
+\draw[->] (7.74,-0.23)--(5.09,-2.20);
+\draw[->] (4.91,-2.27)--(0.34,-1.58);
+\draw[->] (5.00,0.35)--(5.00,2.10);
+\draw[->] (4.91,2.27)--(0.34,1.58);
+\draw[->] (5.09,2.20)--(7.74,0.23);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$P_1$}}] at (0,1.5) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_2$}}] at (0,-1.5) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{$P_3$}}] at (5,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{$P_4$}}] at (8,0) {$\bullet$};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_1$}}] at (2.5,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$T_2$}}] at (5,-2.6) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_3$}}] at (5,2.6) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа Петрі}\label{fig:12r}
+\end{figure}
+
+Початкове маркірування $M_0=(3,\,3,\,0,\,1)$. Запуск переходів змінює маркірування так:
+\begin{itemize}
+\item $T_1$: потрібні $M_1\ge1$ та $M_2\ge1$; маркери переходять з $P_1$ і $P_2$ у $P_3$;
+\item $T_2$: потрібні $M_3\ge1$ та $M_4\ge1$; маркери переходять з $P_3$ і $P_4$ у $P_2$;
+\item $T_3$: потрібен $M_3\ge1$; маркер з $P_3$ переходить у $P_1$ та $P_4$.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\node[draw,rounded corners,inner sep=3pt] (m3301) at (0.00,-0.00) {(3,\,3,\,0,\,1)};
+\node[draw,rounded corners,inner sep=3pt] (m2211) at (0.00,-1.62) {(2,\,2,\,1,\,1)};
+\node[draw,rounded corners,inner sep=3pt] (m2300) at (-3.60,-3.24) {(2,\,3,\,0,\,0)};
+\node[draw,rounded corners,inner sep=3pt] (m1121) at (0.00,-3.24) {(1,\,1,\,2,\,1)};
+\node[draw,rounded corners,inner sep=3pt] (m3202) at (3.60,-3.24) {(3,\,2,\,0,\,2)};
+\node[draw,rounded corners,inner sep=3pt] (m1210) at (-3.60,-4.86) {(1,\,2,\,1,\,0)};
+\node[draw,rounded corners,inner sep=3pt] (m0031) at (0.00,-4.86) {(0,\,0,\,3,\,1)};
+\node[draw,rounded corners,inner sep=3pt] (m2112) at (3.60,-4.86) {(2,\,1,\,1,\,2)};
+\node[draw,rounded corners,inner sep=3pt] (m0120) at (-5.40,-6.48) {(0,\,1,\,2,\,0)};
+\node[draw,rounded corners,inner sep=3pt] (m2201) at (-1.80,-6.48) {(2,\,2,\,0,\,1)};
+\node[draw,rounded corners,inner sep=3pt] (m1022) at (1.80,-6.48) {(1,\,0,\,2,\,2)};
+\node[draw,rounded corners,inner sep=3pt] (m3103) at (5.40,-6.48) {(3,\,1,\,0,\,3)};
+\node[draw,rounded corners,inner sep=3pt] (m1111) at (-1.80,-8.10) {(1,\,1,\,1,\,1)};
+\node[draw,rounded corners,inner sep=3pt] (m2013) at (1.80,-8.10) {(2,\,0,\,1,\,3)};
+\node[draw,rounded corners,inner sep=3pt] (m1200) at (-5.40,-9.72) {(1,\,2,\,0,\,0)};
+\node[draw,rounded corners,inner sep=3pt] (m0021) at (-1.80,-9.72) {(0,\,0,\,2,\,1)};
+\node[draw,rounded corners,inner sep=3pt] (m2102) at (1.80,-9.72) {(2,\,1,\,0,\,2)};
+\node[draw,rounded corners,inner sep=3pt,very thick] (m3004) at (5.40,-9.72) {(3,\,0,\,0,\,4)};
+\node[draw,rounded corners,inner sep=3pt] (m0110) at (-1.80,-11.34) {(0,\,1,\,1,\,0)};
+\node[draw,rounded corners,inner sep=3pt] (m1012) at (1.80,-11.34) {(1,\,0,\,1,\,2)};
+\node[draw,rounded corners,inner sep=3pt] (m1101) at (-1.80,-12.96) {(1,\,1,\,0,\,1)};
+\node[draw,rounded corners,inner sep=3pt,very thick] (m2003) at (1.80,-12.96) {(2,\,0,\,0,\,3)};
+\node[draw,rounded corners,inner sep=3pt] (m0011) at (0.00,-14.58) {(0,\,0,\,1,\,1)};
+\node[draw,rounded corners,inner sep=3pt,very thick] (m0100) at (-1.80,-16.20) {(0,\,1,\,0,\,0)};
+\node[draw,rounded corners,inner sep=3pt,very thick] (m1002) at (1.80,-16.20) {(1,\,0,\,0,\,2)};
+\draw[->] (m0011)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m0100);
+\draw[->] (m0011)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m1002);
+\draw[->] (m0021)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m0110);
+\draw[->] (m0021)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m1012);
+\draw[->] (m0031)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m0120);
+\draw[->] (m0031)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m1022);
+\draw[->] (m0110)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m1101);
+\draw[->] (m0120)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m1111);
+\draw[->] (m1012)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m1101);
+\draw[->] (m1012)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m2003);
+\draw[->] (m1022)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m1111);
+\draw[->] (m1022)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m2013);
+\draw[->] (m1101)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m0011);
+\draw[->] (m1111)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m0021);
+\draw[->] (m1111)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m1200);
+\draw[->] (m1111)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m2102);
+\draw[->] (m1121)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m0031);
+\draw[->] (m1121)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m1210);
+\draw[->] (m1121)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m2112);
+\draw[->] (m1200)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m0110);
+\draw[->] (m1210)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m0120);
+\draw[->] (m1210)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m2201);
+\draw[->] (m2013)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m2102);
+\draw[->] (m2013)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m3004);
+\draw[->] (m2102)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m1012);
+\draw[->] (m2112)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m1022);
+\draw[->] (m2112)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m2201);
+\draw[->] (m2112)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m3103);
+\draw[->] (m2201)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m1111);
+\draw[->] (m2211)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m1121);
+\draw[->] (m2211)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_2$}(m2300);
+\draw[->] (m2211)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_3$}(m3202);
+\draw[->] (m2300)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m1210);
+\draw[->] (m3103)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m2013);
+\draw[->] (m3202)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m2112);
+\draw[->] (m3301)--node[fill=white,inner sep=1pt,pos=.42,font=\footnotesize]{$T_1$}(m2211);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Дерево досяжності (однакові маркірування об’єднані, термінальні виділені)}\label{fig:tree}
+\end{figure}
+
+Усього досяжні 25 маркірувань. Термінальними є $(3,0,0,4)$, $(2,0,0,3)$, $(1,0,0,2)$ та $(0,1,0,0)$: у них жоден перехід не може запуститися.
+
+\subsection{Висновки про властивості}
+\begin{itemize}
+\item обмеженість: символ $\omega$ у дереві не з’являється, отже мережа обмежена. Найбільша кількість маркерів у позиції дорівнює 4 (позиція $P_4$), тому мережа 4-обмежена;
+\item активність: є термінальні маркірування, тому мережа не активна і завжди завершується взаємним блокуванням;
+\item циклічність: у дереві немає шляху, що повертається в попереднє маркірування, тому функціонування не циклічне;
+\item збереження: загальна кількість маркерів змінюється від 7 до 1, тому мережа не є строго збережуваною.
+\end{itemize}
+
+\subsection{Перевірка матричним методом}
+\[a=\begin{pmatrix}-1&0&1\\-1&1&0\\1&-1&-1\\0&-1&1\end{pmatrix}.\]
+
+Рівняння $a\cdot v=0$ має тільки нульовий розв’язок: $v_1=v_3$, $v_1=v_2$, $v_1=v_2+v_3$, звідки $v=0$. T-інваріанта немає, тобто циклів немає.
+
+Рівняння $a^T\cdot w=0$ має розв’язок $w=(1,\,-1,\,0,\,-1)^T$ з точністю до множника. Він містить від’ємні компоненти, тому властивості збереження немає. Проте в кожному досяжному маркіруванні $M_1-M_2-M_4=-1$.
+
+\clearpage
+\section{Стохастична мережа Петрі трьох СМО}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.61,0.11);
+\draw[->] (1.61,-0.11)--(0.35,-0.11);
+\draw[->] (1.79,0.00)--(3.05,0.00);
+\draw[->] (3.75,0.00)--(5.01,0.00);
+\draw[->] (5.19,0.00)--(6.45,0.00);
+\draw[->] (4.99,-1.85)--(4.99,-0.50);
+\draw[->] (5.21,-0.50)--(5.21,-1.85);
+\draw[->] (7.15,0.00)--(8.51,0.00);
+\draw[->] (8.69,0.00)--(10.05,0.00);
+\draw[->] (10.75,0.00)--(12.11,0.00);
+\draw[->] (12.29,0.00)--(13.65,0.00);
+\draw[->] (10.16,-1.65)--(8.69,-0.40);
+\draw[->] (12.11,-0.40)--(10.64,-1.65);
+\draw[->] (6.80,-0.35)--(6.80,-1.90);
+\draw[->] (6.71,-2.80)--(4.86,-4.16);
+\draw[->] (12.20,-2.05)--(12.20,-0.50);
+\draw[->] (14.00,-0.35)--(14.00,-1.90);
+\draw[->] (14.00,-2.90)--(14.00,-4.45);
+\draw[->] (13.65,-4.80)--(12.29,-4.80);
+\draw[->] (12.11,-4.80)--(10.75,-4.80);
+\draw[->] (12.20,-4.30)--(12.20,-2.75);
+\draw[->] (10.05,-4.80)--(8.69,-4.80);
+\draw[->] (8.51,-4.80)--(7.15,-4.80);
+\draw[->] (10.63,-6.63)--(12.11,-5.20);
+\draw[->] (8.69,-5.20)--(10.17,-6.63);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Генератор}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга 1}}] at (3.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вхід у\\СМО 2}}] at (6.8,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга 2}}] at (10.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{У каналі 2}}] at (14,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали 1}}] at (5.1,-2.2) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Місця в\\черзі 2}}] at (10.4,-1.9) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмови}}] at (4.6,-4.4) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Оброблені\\в СМО 2}}] at (14,-4.8) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{У каналі 3}}] at (10.4,-4.8) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обслужені}}] at (6.8,-4.8) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали 2}}] at (12.2,-2.4) {2};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канал 3}}] at (10.4,-6.9) {$\bullet$};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження\\$t_0$}}] at (1.7,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обробка 1\\$t_1$}}] at (5.1,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Стати в\\чергу 2\\$t=0$, $c=1$}}] at (8.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Зайняти\\канал 2\\$t=0$}}] at (12.2,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмова\\$t=0$}}] at (6.8,-2.4) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Обробка 2\\$t_2$}}] at (14,-2.4) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Зайняти\\канал 3\\$t=0$}}] at (12.2,-4.8) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обробка 3\\$t_3$}}] at (8.6,-4.8) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Стохастична мережа Петрі трьох послідовних СМО}\label{fig:12}
+\end{figure}
+
+Кожна СМО складається з переходу обробки, позиції черги та позиції каналів. Часові затримки в умові не задані, тому позначені символами: $t_0$ -- інтервал надходження, $t_1$, $t_2$, $t_3$ -- час обслуговування в СМО 1, СМО 2 та СМО 3.
+\begin{itemize}
+\item СМО 1: 3 маркери в позиції «Канали 1» задають три канали, черга необмежена;
+\item СМО 2: 2 маркери в позиції «Канали 2» та 3 маркери в позиції «Місця в черзі 2». Об’єкт забирає місце, коли стає в чергу, і звільняє його, коли займає канал;
+\item СМО 3: один канал, черги немає.
+\end{itemize}
+
+Якщо місць у черзі СМО 2 немає, об’єкт отримує відмову. Перехід «Стати в чергу 2» має вищий пріоритет, тому відмова відбувається тільки за відсутності місць.
+
+Блокування СМО 2. Після обробки об’єкт переходить у позицію «Оброблені в СМО 2», але канал СМО 2 ще не звільняється. Маркер у «Канали 2» повертає тільки перехід «Зайняти канал 3», який запускається, коли канал СМО 3 вільний. Тому поки СМО 3 зайнята, канал СМО 2 залишається заблокованим.
+
+За мережею можна визначити середні довжини черг (середня кількість маркерів у позиціях «Черга 1» та «Черга 2»), завантаження каналів та ймовірність відмови.
+
+\end{document}
