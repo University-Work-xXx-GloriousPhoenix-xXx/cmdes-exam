@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Робототехнічна система</text></name>
+<page id="object0">
+<place id="P1"><name><text>P1 Основні роботи готові</text></name><initialMarking><text>3</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
+<place id="P2"><name><text>P2 Черга на ТО</text></name><graphics><position x="460" y="400"/></graphics></place>
+<place id="P3"><name><text>P3 Майстер вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="660" y="240"/></graphics></place>
+<place id="P7"><name><text>P7 Робот повернувся з ТО</text></name><graphics><position x="900" y="400"/></graphics></place>
+<place id="P4"><name><text>P4 Потрібна заміна</text></name><graphics><position x="460" y="640"/></graphics></place>
+<place id="P6"><name><text>P6 Резервний працює</text></name><graphics><position x="900" y="640"/></graphics></place>
+<place id="P5"><name><text>P5 Резервний вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="660" y="800"/></graphics></place>
+<transition id="T1"><name><text>T1 Робота до ТО</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>50.0</timeDelay><delayMeanValue>50.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="260" y="400"/></graphics></transition>
+<transition id="T2"><name><text>T2 ТО</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>15.0</timeDelay><delayMeanValue>15.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="660" y="400"/></graphics></transition>
+<transition id="T3"><name><text>T3 Заміна</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>0.16666666666666666</timeDelay><delayMeanValue>0.16666666666666666</delayMeanValue></toolspecific><graphics><position x="660" y="640"/></graphics></transition>
+<transition id="T4"><name><text>T4 Повернення в резерв</text></name><graphics><position x="1080" y="520"/></graphics></transition>
+<arc id="a1" source="P1" target="T1"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="T1" target="P2"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="T1" target="P4"><inscription><text>1</text></inscription></arc>
+<arc id="a4" source="P2" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a5" source="P3" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="T2" target="P3"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="T2" target="P7"><inscription><text>1</text></inscription></arc>
+<arc id="a8" source="P4" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a9" source="T3" target="P6"><inscription><text>1</text></inscription></arc>
+<arc id="a10" source="P6" target="T4"><inscription><text>1</text></inscription></arc>
+<arc id="a11" source="P7" target="T4"><inscription><text>1</text></inscription></arc>
+<arc id="a12" source="P5" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a13" source="T4" target="P5"><inscription><text>1</text></inscription></arc>
+<arc id="a14" source="T2" target="P1"><inscription><text>1</text></inscription></arc>
+</page>
+</net>
+</pnml>

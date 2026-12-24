@@ -1,0 +1,351 @@
+% Збірка: xelatex ticket-11.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 11\par}
+
+\section{Універсальний алгоритм імітації мережі масового обслуговування}
+
+Універсальний алгоритм дозволяє імітувати мережу масового обслуговування (ММО) довільної структури. Щоб змінити модель, змінюють лише набір елементів та зв’язки між ними, а сам алгоритм залишається тим самим.
+
+\subsection{Принципи побудови}
+\begin{itemize}
+\item модельний час просувається до найближчої події;
+\item стан моделі змінюється способом, орієнтованим на події;
+\item використовується об’єктно-орієнтований підхід: кожний елемент мережі є об’єктом.
+\end{itemize}
+
+\subsection{Можливості алгоритму}
+\begin{itemize}
+\item багатоканальне обслуговування;
+\item обмежені та необмежені черги, відмови;
+\item розгалуження маршруту за ймовірністю або за пріоритетом, повернення на повторну обробку;
+\item вибір із черги за правилом FIFO або LIFO;
+\item блокування маршруту за умовою, що залежить від стану мережі та часу;
+\item різні закони розподілу часових затримок, зокрема емпіричний.
+\end{itemize}
+
+\subsection{Елементи}
+Клас \code{Element} описує спільні властивості. Клас \code{Create} моделює надходження, клас \code{Process} -- багатоканальну СМО. Для СМО зберігають момент завершення обслуговування в кожному каналі, а \code{tnext} дорівнює найменшому з них:
+
+\begin{lstlisting}
+void inAct() {
+    int i = findChannel(Double.MAX_VALUE);
+    if (i >= 0)
+        channel[i] = tcurr + delay.getAsDouble();
+    else if (queue < maxQueue)
+        queue++;
+    else
+        failure++;
+    updateTnext();
+}
+
+void outAct() {
+    quantity++;
+    int i = findChannel(tcurr);
+    channel[i] = Double.MAX_VALUE;
+    if (queue > 0) {
+        queue--;
+        channel[i] = tcurr + delay.getAsDouble();
+    }
+    updateTnext();
+    goNext();
+}
+\end{lstlisting}
+
+Метод \code{goNext()} обирає маршрут. Якщо сума ймовірностей менша за 1, об’єкт з рештою ймовірності залишає мережу:
+
+\begin{lstlisting}
+void goNext() {
+    double r = Math.random();
+    for (int i = 0; i < next.size(); i++) {
+        r -= probability.get(i);
+        if (r < 0) {
+            next.get(i).inAct();
+            return;
+        }
+    }
+}
+\end{lstlisting}
+
+За вибору маршруту за пріоритетом перевіряють маршрути в порядку зменшення пріоритету та обирають перший доступний.
+
+\subsection{Алгоритм імітації}
+\begin{enumerate}
+\item створити елементи мережі, задати їх параметри та маршрути;
+\item визначити найближчу подію: $t_{next}=\min_i t_{next,i}$;
+\item зібрати статистику кожного елемента за інтервал $t_{next}-t_{curr}$;
+\item просунути час: $t_{curr}=t_{next}$;
+\item виконати \code{outAct()} для елементів, подія яких настала;
+\item повторювати кроки 2--5 до завершення часу моделювання;
+\item обчислити середню довжину черг, завантаження пристроїв та ймовірність відмови.
+\end{enumerate}
+
+\subsection{Перевірка точності}
+Точність алгоритму оцінюють порівнянням з аналітичним розрахунком. Він можливий, якщо черги необмежені, затримки експоненціальні, маршрути обираються лише за ймовірностями, а блокування немає.
+
+\clearpage
+\section{Моделювання багатопоточних програм стохастичною мережею Петрі}
+
+Результат роботи багатопоточної програми залежить від порядку виконання інструкцій потоками та від обчислювальних ресурсів, тому її важко тестувати. Стохастична мережа Петрі дозволяє відтворити паралельне виконання потоків, їх синхронізацію та конкуренцію за ресурси.
+
+\subsection{Відповідність між програмою та мережею}
+\begin{itemize}
+\item інструкція або блок інструкцій -- перехід, а час виконання -- його часова затримка;
+\item стан потоку між інструкціями -- позиція;
+\item поточне місце виконання потоку -- маркер;
+\item ядра процесора -- позиція з кількістю маркерів, рівною кількості ядер. Кожна інструкція на час виконання забирає один маркер і потім повертає його;
+\item локер -- позиція з одним маркером;
+\item умовний оператор -- конфліктні переходи з пріоритетами або ймовірностями;
+\item цикл -- позиція з кількістю маркерів, рівною кількості ітерацій.
+\end{itemize}
+
+\subsection{Типові фрагменти}
+Створення та запуск потоку. Перехід \code{start} додає маркер у позицію, з якої починається мережа потоку.
+
+Блокування (\code{lock} та \code{unlock}). Перехід \code{lock} забирає маркер з позиції «Локер вільний», а перехід \code{unlock} повертає його. Поки маркера немає, інші потоки очікують.
+
+Синхронізація \code{wait} та \code{notify}. Якщо умова не виконана, потік звільняє локер і переходить у позицію очікування. Сигнал іншого потоку -- це маркер у позиції «Сигнал», який дозволяє продовжити роботу.
+
+Пул потоків. Позиція «Вільні потоки» містить маркери за кількістю потоків пулу. Задача забирає маркер на початку виконання та повертає після завершення.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.00)--(2.11,0.00);
+\draw[->] (2.29,0.00)--(4.05,0.00);
+\draw[->] (4.75,0.00)--(6.71,0.00);
+\draw[->] (6.89,0.00)--(8.85,0.00);
+\draw[->] (9.55,0.00)--(11.31,0.00);
+\draw[->] (11.49,0.00)--(13.25,0.00);
+\draw[->] (6.50,2.62)--(2.29,0.40);
+\draw[->] (11.31,0.40)--(7.10,2.62);
+\draw[->] (6.44,-2.52)--(2.24,-0.50);
+\draw[->] (2.34,-0.30)--(6.55,-2.33);
+\draw[->] (6.69,-2.25)--(6.69,-0.50);
+\draw[->] (6.91,-0.50)--(6.91,-2.25);
+\draw[->] (7.05,-2.33)--(11.26,-0.30);
+\draw[->] (11.36,-0.50)--(7.16,-2.52);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Потік\\готовий}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{У критичній\\секції}}] at (4.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Дані\\змінено}}] at (9.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Потік\\завершив}}] at (13.6,0) {};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Локер вільний}}] at (6.8,2.8) {$\bullet$};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Ядра}}] at (6.8,-2.6) {4};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{lock\\$t_1$}}] at (2.2,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Робота зі\\спільними даними\\$t_2$}}] at (6.8,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{unlock\\$t_3$}}] at (11.4,0) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Критична секція потоку (сірим позначено спільні позиції)}\label{fig:lock}
+\end{figure}
+
+На рисунку \ref{fig:lock} показано критичну секцію потоку. Перехід \code{lock} запускається, лише коли локер вільний. Для другого потоку будують таку саму мережу зі спільними позиціями «Локер вільний» та «Ядра».
+
+\subsection{Які проблеми виявляють}
+\begin{itemize}
+\item взаємне блокування (deadlock): мережа досягає маркірування, у якому потоки очікують один одного і жоден перехід не запускається;
+\item голодування (starvation): перехід, що відповідає захопленню ресурсу одним із потоків, майже не запускається;
+\item livelock: потоки працюють, але не просуваються до завершення;
+\item помилки спільного доступу до пам’яті: без локера операції читання та запису різних потоків чергуються, і частина змін втрачається.
+\end{itemize}
+
+\subsection{Петрі-об’єктний підхід}
+Однакові потоки зручно описувати Петрі-об’єктами одного класу. Локери, ядра та буфери стають спільними позиціями. Так моделюють задачу Producer--Consumer та пул потоків.
+
+За результатами імітації оцінюють час виконання програми та прискорення $S=T_{\text{посл}}/T_{\text{пар}}$ при різній кількості потоків і ядер, частоту конфліктів та завантаження ресурсів.
+
+\clearpage
+\section{Мережа Петрі обслуговування клієнтів у банку}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.71,0.11);
+\draw[->] (1.71,-0.11)--(0.35,-0.11);
+\draw[->] (1.89,0.00)--(3.25,0.00);
+\draw[->] (3.95,0.00)--(5.31,0.00);
+\draw[->] (5.49,0.00)--(6.85,0.00);
+\draw[->] (7.55,0.00)--(8.91,0.00);
+\draw[->] (9.09,0.00)--(10.45,0.00);
+\draw[->] (11.15,0.00)--(12.51,0.00);
+\draw[->] (12.69,0.00)--(14.25,0.00);
+\draw[->] (8.89,-1.95)--(8.89,-0.50);
+\draw[->] (9.11,-0.50)--(9.11,-1.95);
+\draw[->] (12.49,-1.95)--(12.49,-0.50);
+\draw[->] (12.71,-0.50)--(12.71,-1.95);
+\draw[->] (5.49,-3.00)--(6.85,-3.00);
+\draw[->] (5.40,2.25)--(5.40,0.50);
+\draw[->] (3.78,-0.30)--(5.31,-2.60);
+\draw[->,rounded corners=2pt] (12.69,0.36)--(13.50,1.20)--(13.50,2.60)--(5.75,2.60);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Клієнти}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вхід}}] at (3.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга до\\оператора}}] at (7.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга\\до касира}}] at (10.8,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обслужені}}] at (14.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Оператор\\вільний}}] at (9.0,-2.3) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Касир\\вільний}}] at (12.6,-2.3) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Вільні місця\\в банку}}] at (5.4,2.6) {11};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відклали\\візит}}] at (7.2,-3) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження\\$t_{\text{надх}}$}}] at (1.8,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вхід у банк\\$t=0$, $c=1$}}] at (5.4,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Оператор\\$t_{\text{оп}}$}}] at (9.0,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Касир\\$t_{\text{кас}}$}}] at (12.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмова\\$t=0$}}] at (5.4,-3) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа Петрі обслуговування клієнтів оператором та касиром}\label{fig:11}
+\end{figure}
+
+Клієнт надходить у банк, обслуговується в оператора, потім у касира та залишає банк. Часові затримки в умові не задані, тому позначені символами $t_{\tx{надх}}$, $t_{\tx{оп}}$ та $t_{\tx{кас}}$.
+
+Клієнти відмовляються, якщо в банку більше ніж 10 клієнтів, тобто починаючи з 11. Тому в позиції «Вільні місця в банку» 11 маркерів:
+\begin{itemize}
+\item перехід «Вхід у банк» забирає один маркер;
+\item перехід «Касир» повертає маркер, коли клієнт залишає банк.
+\end{itemize}
+
+Переходи «Вхід у банк» та «Відмова» конфліктують за клієнта в позиції «Вхід». «Вхід у банк» має вищий пріоритет ($c=1$), тому відмова відбувається тільки тоді, коли вільних місць немає.
+
+Позиції «Оператор вільний» та «Касир вільний» містять по одному маркеру, тому кожний з них обслуговує одного клієнта.
+
+Середня черга перед оператором дорівнює середній кількості маркерів у позиції «Черга до оператора», а перед касиром -- у позиції «Черга до касира»:
+\[L=\frac{\sum_i M_i\,\Delta t_i}{T_{mod}}.\]
+
+\clearpage
+\section{Алгоритм імітації робототехнічної системи}
+
+\subsection{Формалізація}
+Одиниця часу -- година. Інтервал до ТО та його тривалість задані середніми значеннями, тому вважаємо їх експоненціальними: $exp(50)$ та $exp(15)$. Заміна триває 10 хвилин, тобто $1/6$ години.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.00)--(2.31,0.00);
+\draw[->] (2.49,0.00)--(4.85,0.00);
+\draw[->] (2.49,-0.40)--(4.97,-3.03);
+\draw[->] (5.55,0.00)--(7.91,0.00);
+\draw[->] (8.11,1.95)--(8.11,0.50);
+\draw[->] (7.89,0.50)--(7.89,1.95);
+\draw[->] (8.09,0.00)--(11.05,0.00);
+\draw[->] (5.55,-3.30)--(7.91,-3.30);
+\draw[->] (8.09,-3.30)--(11.05,-3.30);
+\draw[->] (11.70,-3.11)--(13.91,-2.05);
+\draw[->] (11.70,-0.19)--(13.91,-1.25);
+\draw[->] (8.00,-5.25)--(8.00,-3.80);
+\draw[->,rounded corners=2pt] (14.09,-1.65)--(15.00,-1.65)--(15.00,-5.60)--(8.35,-5.60);
+\draw[->,rounded corners=2pt] (8.09,0.30)--(9.90,1.00)--(9.90,3.90)--(0.00,3.90)--(0.00,0.35);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_1$ Основні\\роботи готові}}] at (0,0) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_2$ Черга на ТО}}] at (5.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$P_3$ Майстер вільний}}] at (8,2.3) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$P_7$ Робот\\повернувся з ТО}}] at (11.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_4$ Потрібна\\заміна}}] at (5.2,-3.3) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_6$ Резервний\\працює}}] at (11.4,-3.3) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$P_5$ Резервний вільний}}] at (8,-5.6) {$\bullet$};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_1$ Робота до ТО\\$t=exp(50)$}}] at (2.4,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$T_2$ ТО\\$t=exp(15)$}}] at (8,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_3$ Заміна\\$t=1/6$}}] at (8,-3.3) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above right:{$T_4$ Повернення\\в резерв\\$t=0$}}] at (14,-1.65) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Стохастична мережа Петрі робототехнічної системи}\label{fig:11r}
+\end{figure}
+
+Позиції:
+\begin{itemize}
+\item $P_1$ -- основні роботи, готові до роботи (3 маркери);
+\item $P_2$ -- роботи, які очікують ТО;
+\item $P_3$ -- вільний майстер (1 маркер, бо майстер один);
+\item $P_4$ -- робочі місця, на яких потрібна заміна;
+\item $P_5$ -- вільний резервний робот (1 маркер);
+\item $P_6$ -- резервний робот працює;
+\item $P_7$ -- основний робот повернувся після ТО.
+\end{itemize}
+
+Перехід $T_1$ багатоканальний: кожний активний канал відповідає одному основному роботу, який працює. Після виходу з $T_1$ робот потребує ТО ($P_2$), а на його місці потрібна заміна ($P_4$). Після ТО (перехід $T_2$) основний робот повертається на ділянку, а резервний звільняється (перехід $T_4$) і може замінити іншого робота. Вважаємо, що сам резервний робот ТО не потребує.
+
+Вихідні характеристики:
+\begin{itemize}
+\item середня кількість працюючих роботів -- сума середньої кількості активних каналів $T_1$ та середньої кількості маркерів у $P_6$;
+\item середня кількість роботів на ТО -- сума середньої кількості маркерів у $P_2$ та середньої кількості активних каналів $T_2$.
+\end{itemize}
+
+\subsection{Алгоритм}
+Час просувається до найближчої події:
+\begin{enumerate}
+\item створити позиції та переходи, задати початкове маркірування, виконати вхід маркерів у переходи;
+\item знайти найменший момент виходу маркерів $t_{next}$ серед усіх переходів;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути поточний час: $t_{curr}=t_{next}$;
+\item виконати вихід маркерів з переходів, час яких настав, а потім вхід маркерів у всі переходи, для яких виконана умова запуску;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$, після чого вивести результат.
+\end{enumerate}
+
+Конфліктних переходів у мережі немає, тому пріоритети не потрібні. Ці кроки реалізовані в таких методах:
+\begin{itemize}
+\item конструювання моделі та виведення результату -- \code{main()};
+\item просування модельного часу -- \code{simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{input()} та \code{output()} класу \code{Model}, \code{actIn()} та \code{actOut()} класу \code{Transition};
+\item збір статистики -- \code{doStatistics()}.
+\end{itemize}
+
+\Needspace*{8\baselineskip}
+\subsection{Код програми}
+\lstinputlisting{SimModel.java}
+
+У результаті імітації середня кількість роботів, які виконують виробничі завдання, дорівнює 2,66, а середня кількість роботів на ТО -- 0,95.
+
+\end{document}
