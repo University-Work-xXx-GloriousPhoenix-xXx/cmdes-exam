@@ -7,13 +7,16 @@
 \IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{\setmonofont{Liberation Mono}}
 \usepackage{polyglossia}
 \setdefaultlanguage{ukrainian}
+\usepackage{setspace}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
 \usepackage{enumitem,titlesec,caption,float,listings,tikz}
 \usetikzlibrary{arrows.meta,calc}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \setlist{nosep,leftmargin=10mm,topsep=0pt}
-\setlist[itemize]{label=-}
+\setlist[itemize]{label=--}
 \setlist[enumerate]{label=\arabic*)}
 \setcounter{secnumdepth}{1}
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
@@ -24,14 +27,14 @@
 \captionsetup[figure]{name=Рисунок}
 \emergencystretch=3em
 \setlength{\intextsep}{8pt}
-\lstset{language=Java,basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+\lstset{language=Java,basicstyle=\linespread{1}\ttfamily\footnotesize,columns=fullflexible,
   keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
   literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
 \newcommand{\code}[1]{\texttt{\small #1}}
 \newcommand{\tx}[1]{\text{#1}}
 
 \tikzset{
-  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small,
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
   dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
   pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
   shared/.style={pl,fill=black!20},
@@ -41,14 +44,12 @@
     \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
 
 \begin{document}
-\raggedright
-\setlength{\parskip}{6pt}
 
 {\Large\bfseries Екзаменаційний білет № 7\par}
 
 \section{Формалізм мереж масового обслуговування}
 
-Мережа масового обслуговування (МО) -- це сукупність систем масового обслуговування (СМО) із заданим маршрутом слідування замовлень. Її використовують для дискретно-подійних систем, у яких є об’єкти, що потребують обслуговування, та ресурси, що його виконують.
+Мережа масового обслуговування (ММО) -- це сукупність систем масового обслуговування (СМО) із заданим маршрутом слідування замовлень. Її використовують для дискретно-подійних систем, у яких є об’єкти, що потребують обслуговування, та ресурси, що його виконують.
 
 Основні поняття:
 \begin{itemize}
@@ -59,7 +60,7 @@
 \item замкнута мережа -- фіксована кількість замовлень постійно циркулює в мережі.
 \end{itemize}
 
-\subsection{Елементи мережі МО}
+\subsection{Елементи ММО}
 \begin{itemize}
 \item надходження замовлень: задається інтервалом часу $t$ між надходженнями (число або випадкова величина);
 \item пристрій: обслуговує замовлення по одному протягом часу $t$;
@@ -101,7 +102,7 @@ R_{\tx{сер}}=\frac{\sum_i R_i\,\Delta t_i}{T_{\tx{мод}}}.
 \]
 
 \subsection{Порядок формалізації}
-Щоб представити систему мережею МО, потрібно визначити:
+Щоб представити систему у вигляді ММО, потрібно визначити:
 \begin{itemize}
 \item що є об’єктом обслуговування;
 \item з яких операцій складається обслуговування, і поставити кожній операції у відповідність СМО;
@@ -110,6 +111,7 @@ R_{\tx{сер}}=\frac{\sum_i R_i\,\Delta t_i}{T_{\tx{мод}}}.
 \item числові параметри надходження й обслуговування та початковий стан мережі.
 \end{itemize}
 
+\clearpage
 \section{Матричні рівняння базової мережі Петрі}
 
 Базова мережа Петрі складається з позицій $P$, переходів $T$ та дуг. Часових затримок у ній немає. Стан мережі описує маркірування $M$ -- вектор, у якому $M_i$ дорівнює кількості маркерів у позиції $P_i$.
@@ -167,6 +169,7 @@ M'=\begin{pmatrix}1\\0\\1\\0\\0\\0\end{pmatrix}+
 \item циклічність (T-інваріант): існує ненульовий вектор $v$ з цілими невід’ємними компонентами, для якого $a\cdot v=0$.
 \end{itemize}
 
+\clearpage
 \section{Алгоритм імітації обслуговування клієнтів у банку}
 
 \subsection{Формалізація}
@@ -214,6 +217,7 @@ M'=\begin{pmatrix}1\\0\\1\\0\\0\\0\end{pmatrix}+
 
 У результаті імітації середній час обслуговування клієнта в банку становить близько 2,08 хвилини (середнє за 1000 запусків), з яких 1,8 хвилини клієнта обслуговує касир, а решту часу він очікує в черзі.
 
+\clearpage
 \section{Петрі-об’єктна модель клієнт-серверного застосування}
 
 За одиницю часу взято секунду. Інтервал між пакетами (60 хв = 3600 с) та час обробки зображення (2 с) мають експоненціальний розподіл, а збереження в базі даних триває 0,01 с. Модель складається з трьох Петрі-об’єктів: «Відеокамери», «Сервер» та «База даних».
