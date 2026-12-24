@@ -1,0 +1,291 @@
+% Збірка: xelatex ticket-31.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 31\par}
+
+\section{Моделювання багатопоточних програм стохастичною мережею Петрі}
+
+Результат роботи багатопоточної програми залежить від порядку виконання інструкцій потоками та від обчислювальних ресурсів, тому її важко тестувати. Стохастична мережа Петрі дозволяє відтворити паралельне виконання потоків, їх синхронізацію та конкуренцію за ресурси.
+
+\subsection{Відповідність між програмою та мережею}
+\begin{itemize}
+\item інструкція або блок інструкцій -- перехід, а час виконання -- його часова затримка;
+\item стан потоку між інструкціями -- позиція;
+\item поточне місце виконання потоку -- маркер;
+\item ядра процесора -- позиція з кількістю маркерів, рівною кількості ядер. Кожна інструкція на час виконання забирає один маркер і потім повертає його;
+\item локер -- позиція з одним маркером;
+\item умовний оператор -- конфліктні переходи з пріоритетами або ймовірностями;
+\item цикл -- позиція з кількістю маркерів, рівною кількості ітерацій.
+\end{itemize}
+
+\subsection{Типові фрагменти}
+Створення та запуск потоку. Перехід \code{start} додає маркер у позицію, з якої починається мережа потоку.
+
+Блокування (\code{lock} та \code{unlock}). Перехід \code{lock} забирає маркер з позиції «Локер вільний», а перехід \code{unlock} повертає його. Поки маркера немає, інші потоки очікують.
+
+Синхронізація \code{wait} та \code{notify}. Якщо умова не виконана, потік звільняє локер і переходить у позицію очікування. Сигнал іншого потоку -- це маркер у позиції «Сигнал», який дозволяє продовжити роботу.
+
+Пул потоків. Позиція «Вільні потоки» містить маркери за кількістю потоків пулу. Задача забирає маркер на початку виконання та повертає після завершення.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.00)--(2.11,0.00);
+\draw[->] (2.29,0.00)--(4.05,0.00);
+\draw[->] (4.75,0.00)--(6.71,0.00);
+\draw[->] (6.89,0.00)--(8.85,0.00);
+\draw[->] (9.55,0.00)--(11.31,0.00);
+\draw[->] (11.49,0.00)--(13.25,0.00);
+\draw[->] (6.50,2.62)--(2.29,0.40);
+\draw[->] (11.31,0.40)--(7.10,2.62);
+\draw[->] (6.44,-2.52)--(2.24,-0.50);
+\draw[->] (2.34,-0.30)--(6.55,-2.33);
+\draw[->] (6.69,-2.25)--(6.69,-0.50);
+\draw[->] (6.91,-0.50)--(6.91,-2.25);
+\draw[->] (7.05,-2.33)--(11.26,-0.30);
+\draw[->] (11.36,-0.50)--(7.16,-2.52);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Потік\\готовий}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{У критичній\\секції}}] at (4.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Дані\\змінено}}] at (9.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Потік\\завершив}}] at (13.6,0) {};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Локер вільний}}] at (6.8,2.8) {$\bullet$};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Ядра}}] at (6.8,-2.6) {4};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{lock\\$t_1$}}] at (2.2,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Робота зі\\спільними даними\\$t_2$}}] at (6.8,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{unlock\\$t_3$}}] at (11.4,0) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Критична секція потоку (сірим позначено спільні позиції)}\label{fig:lock}
+\end{figure}
+
+На рисунку \ref{fig:lock} показано критичну секцію потоку. Перехід \code{lock} запускається, лише коли локер вільний. Для другого потоку будують таку саму мережу зі спільними позиціями «Локер вільний» та «Ядра».
+
+\subsection{Які проблеми виявляють}
+\begin{itemize}
+\item взаємне блокування (deadlock): мережа досягає маркірування, у якому потоки очікують один одного і жоден перехід не запускається;
+\item голодування (starvation): перехід, що відповідає захопленню ресурсу одним із потоків, майже не запускається;
+\item livelock: потоки працюють, але не просуваються до завершення;
+\item помилки спільного доступу до пам’яті: без локера операції читання та запису різних потоків чергуються, і частина змін втрачається.
+\end{itemize}
+
+\subsection{Петрі-об’єктний підхід}
+Однакові потоки зручно описувати Петрі-об’єктами одного класу. Локери, ядра та буфери стають спільними позиціями. Так моделюють задачу Producer--Consumer та пул потоків.
+
+За результатами імітації оцінюють час виконання програми та прискорення $S=T_{\text{посл}}/T_{\text{пар}}$ при різній кількості потоків і ядер, частоту конфліктів та завантаження ресурсів.
+
+\clearpage
+\section{Оцінка точності алгоритму імітації}
+
+Точність алгоритму імітації показує, наскільки результати імітації відрізняються від правильних. Її оцінюють порівнянням з аналітичним розрахунком для тестової моделі, а випадкову похибку зменшують збільшенням кількості прогонів і часу моделювання.
+
+\subsection{Порівняння з аналітичним розрахунком}
+Для мережі масового обслуговування аналітичний розрахунок можливий за таких умов:
+\begin{itemize}
+\item усі черги необмежені;
+\item усі часові затримки мають експоненціальний закон розподілу;
+\item маршрути обираються лише за ймовірностями;
+\item блокування маршрутів відсутнє.
+\end{itemize}
+
+Будують тестову мережу, що задовольняє ці умови, виконують імітацію та обчислюють відносну похибку:
+\[\delta=\frac{|y_{\text{ім}}-y_{\text{ан}}|}{y_{\text{ан}}}\cdot 100\%.\]
+
+\subsection{Приклад}
+Тестова мережа складається з чотирьох СМО. Середній інтервал надходження дорівнює 2, середній час обслуговування: 0,6; 0,3; 0,4 та 0,1. Четверта СМО двоканальна. Після СМО1 об’єкт переходить до СМО2, СМО3 або СМО4 з імовірностями 0,15; 0,13 та 0,3, а потім повертається до СМО1.
+
+\begin{center}\setstretch{1}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|}\hline
+Характеристика & Аналітично & Імітація & Похибка, \%\\\hline
+Середня черга СМО1 & 1,786 & 1,766 & 1,1\\\hline
+Завантаження СМО1 & 0,714 & 0,714 & 0,0\\\hline
+Завантаження СМО2 & 0,054 & 0,054 & 0,0\\\hline
+Завантаження СМО3 & 0,062 & 0,065 & 4,8\\\hline
+Завантаження СМО4 & 0,036 & 0,035 & 2,8\\\hline
+\end{tabular}\end{center}
+
+Похибка невелика, тому алгоритм можна використовувати для мереж, які не мають аналітичного розв’язку. Для дуже малих значень, наприклад черги 0,003, відносна похибка більша, бо такі події рідкісні.
+
+\subsection{Від чого залежить точність}
+\begin{itemize}
+\item правильність алгоритму та розв’язання конфлікту одночасних подій;
+\item якість генераторів випадкових чисел;
+\item тривалість прогону. Результати перехідного періоду відрізняються від сталих значень, тому збільшують час моделювання або не враховують початковий інтервал;
+\item кількість прогонів.
+\end{itemize}
+
+\subsection{Кількість прогонів}
+Відгук моделі є випадковою величиною, тому результатом вважають середнє за $p$ прогонами. Щоб отримати точність $\varepsilon$ з довірчою ймовірністю $\beta$, потрібно:
+\[p\ge\frac{t^2\sigma^2}{\varepsilon^2},\]
+де $\sigma^2$ -- дисперсія відгуку, $t$ -- аргумент функції Лапласа ($t=1{,}96$ для $\beta=0{,}95$). За нерівністю Чебишева $p\ge\sigma^2/(\varepsilon^2(1-\beta))$, але ця оцінка завищена.
+
+Щоб зменшити похибку вдвічі, кількість прогонів потрібно збільшити в чотири рази.
+
+\clearpage
+\section{Мережа Петрі паралельного множення матриць}
+
+Матриці мають розмір $4n\times4n$. Потік з номером $p$ ($p=0,1,2,3$) обчислює $n$ рядків результату: $i=np,\dots,n(p+1)-1$. У кожному рядку $4n$ елементів, тому потік обчислює $n\cdot4n=4n^2$ елементів.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.35,0.00)--(1.91,0.00);
+\draw[->] (13.09,0.00)--(14.65,0.00);
+\draw[->] (2.09,0.00)--(4.55,0.00);
+\node[fill=white,inner sep=1pt] at (3.32,0.00) {$4n^2$};
+\draw[->] (10.65,0.00)--(12.91,0.00);
+\node[fill=white,inner sep=1pt] at (11.78,0.00) {$4n^2$};
+\draw[->] (5.25,0.00)--(7.51,0.00);
+\draw[->] (7.69,0.00)--(9.95,0.00);
+\draw[->] (7.49,-1.65)--(7.49,-0.50);
+\draw[->] (7.71,-0.50)--(7.71,-1.65);
+\draw[->] (7.71,2.25)--(7.71,0.50);
+\draw[->] (7.49,0.50)--(7.49,2.25);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Старт}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]left:{Ядра}}] at (7.6,2.6) {$c$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Матрицю $C$\\обчислено}}] at (15,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Елементи $C$\\потоку $p$}}] at (4.9,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обчислені\\елементи}}] at (10.3,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Потік $p$ вільний}}] at (7.6,-2) {$\bullet$};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Створення\\потоків\\$t_{\text{ств}}$}}] at (2,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Завершення\\потоків\\$t=0$}}] at (13,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{}}] at (7.6,0) {};
+\node[anchor=west,align=left] at (7.8,.85) {Обчислення $C_{ij}$\\$t=4n\,t_{\text{оп}}$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа Петрі паралельного множення матриць (показано потік $p$)}\label{fig:31}
+\end{figure}
+
+Для всіх чотирьох потоків фрагмент від позиції «Елементи $C$ потоку $p$» до позиції «Обчислені елементи» однаковий. Спільними є переходи «Створення потоків» та «Завершення потоків» і позиція «Ядра».
+\begin{itemize}
+\item перехід «Створення потоків» додає кожному потоку $4n^2$ маркерів -- елементи, які потрібно обчислити;
+\item перехід «Обчислення $C_{ij}$» обчислює один елемент. Для цього потрібно $4n$ операцій множення з додаванням, тому затримка дорівнює $4n\,t_{\tx{оп}}$, де $t_{\tx{оп}}$ -- час однієї такої операції;
+\item позиція «Потік $p$ вільний» з одним маркером забезпечує послідовне обчислення елементів у межах потоку;
+\item позиція «Ядра» з $c$ маркерами задає кількість ядер процесора;
+\item перехід «Завершення потоків» запускається, коли кожний з чотирьох потоків обчислив усі $4n^2$ елементів. Він відповідає методу \code{join()}.
+\end{itemize}
+
+Потоки читають матриці $A$ та $B$, але не змінюють їх, а записують у різні рядки матриці $C$. Тому спільних даних для запису немає, і локери не потрібні.
+
+Якщо $c\ge4$, потоки працюють одночасно, і час обчислення $T_{\tx{пар}}=t_{\tx{ств}}+4n^2\cdot4n\,t_{\tx{оп}}=t_{\tx{ств}}+16n^3\,t_{\tx{оп}}$. Послідовне множення потребує $(4n)^3t_{\tx{оп}}=64n^3\,t_{\tx{оп}}$, тому за малого часу створення потоків прискорення близьке до 4.
+
+У результаті імітації для $n=2$ та $c=4$ час обчислення дорівнює $128\,t_{\tx{оп}}$ без урахування $t_{\tx{ств}}$, що збігається з формулою.
+
+\clearpage
+\section{Мережа масового обслуговування інформаційної системи}
+
+Об’єктом обслуговування є запит. За одиницю часу взято секунду. Інтервал між запитами в середньому дорівнює $1/20=0{,}05$ с, тому надходження $exp(0{,}05)$. Час обробки, заданий інтервалом, має рівномірний розподіл $unif(d;\,s)$ в інтервалі $d\pm s$.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\pic at (1.9500000000000002,1.8) {queue};
+\coordinate (a-in) at (1.6,1.8);
+\draw (2.3,1.8)--(2.65,1.8) (2.65,2.375)--(2.65,1.225) (4.25,2.375)--(4.25,1.225);\coordinate (a-out) at (4.25,1.8);
+\node[dev] (a0) at (3.4499999999999997,2.375) {$C_1$};\draw (2.65,2.375)--(a0)--(4.25,2.375);
+\node[dev] (a1) at (3.4499999999999997,1.225) {$C_2$};\draw (2.65,1.225)--(a1)--(4.25,1.225);
+\node at (3.4499999999999997,0.4750000000000001) {$t=unif(1{,}5;\,0{,}5)$};
+\pic at (6.35,0) {queue};
+\coordinate (b-in) at (6,0);
+\draw (6.7,0)--(7.05,0) (7.05,0.575)--(7.05,-0.575) (8.65,0.575)--(8.65,-0.575);\coordinate (b-out) at (8.65,0);
+\node[dev] (b0) at (7.85,0.575) {$C_3$};\draw (7.05,0.575)--(b0)--(8.65,0.575);
+\node[dev] (b1) at (7.85,-0.575) {$C_4$};\draw (7.05,-0.575)--(b1)--(8.65,-0.575);
+\node at (7.85,-1.325) {$t=unif(165;\,135)$};
+\pic at (11.75,2) {queue};
+\coordinate (c-in) at (11.4,2);
+\node[dev] (cd) at (13.2,2) {БД};\draw (12.1,2)--(cd);\coordinate (c-out) at (13.65,2);\coordinate (c-b) at (13.2,1.25);
+\node at (13.2,1.25) {$t=10$};
+\draw[->] (-2.2,0)--node[above]{$t=exp(0{,}05)$}(.6,0);
+\draw[->] (.6,0)|-node[above,pos=.75]{$0{,}2$}(a-in);
+\draw[->] (.6,0)--node[below]{$0{,}8$}(b-in);
+\draw(a-out)-|(5.2,0);
+\draw(b-out)--(9.7,0);
+\draw[->] (9.7,0)|-node[above,pos=.75]{$0{,}8$}(c-in);
+\draw[->] (c-out)--(14.4,2);
+\draw[->] (9.7,0)--node[above]{$0{,}1$ (неуспішно)}(14.4,0);
+\draw[->] (9.7,0)|-node[above,pos=.75]{$0{,}1$ (помилка даних)}(14.4,-1.4);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа масового обслуговування інформаційної системи}\label{fig:m35}
+\end{figure}
+
+Мережа складається з трьох СМО:
+\begin{itemize}
+\item попередня обробка: два канали (сервери $C_1$, $C_2$), час від 1 до 2 с, тобто $unif(1{,}5;\,0{,}5)$;
+\item основна обробка: два канали (сервери $C_3$, $C_4$), час від 0,5 до 5 хв, тобто від 30 до 300 с, $unif(165;\,135)$;
+\item база даних: один канал, час збереження 10 с.
+\end{itemize}
+
+Обмежень на черги в умові немає, тому всі черги необмежені, і відмов немає.
+
+Маршрут запиту:
+\begin{itemize}
+\item з імовірністю 0,2 запит спочатку проходить попередню обробку, а потім основну; з імовірністю 0,8 одразу надходить на основну;
+\item після основної обробки з імовірністю 0,8 обробка успішна, і результат зберігається в базі даних;
+\item з імовірністю 0,1 обробка неуспішна, і запит залишає систему;
+\item з імовірністю $1-0{,}8-0{,}1=0{,}1$ у даних є помилка, і клієнту надсилається повідомлення. Час його надсилання не заданий, тому вважаємо його нульовим.
+\end{itemize}
+
+\subsection{Перевірка навантаження}
+Навантаження СМО дорівнює $\rho=\lambda\,t_{\tx{обсл}}/k$, де $k$ -- кількість каналів:
+\begin{itemize}
+\item попередня обробка: $\rho=20\cdot0{,}2\cdot1{,}5/2=3$;
+\item основна обробка: $\rho=20\cdot165/2=1650$.
+\end{itemize}
+
+Обидва значення більші за 1, тобто з заданими параметрами система перевантажена, і черги необмежено зростають. Для стабільної роботи потрібно більше ніж 6 серверів попередньої обробки та 3300 серверів основної обробки.
+
+\end{document}

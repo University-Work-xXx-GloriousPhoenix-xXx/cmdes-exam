@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Множення матриць</text></name>
+<page id="object0">
+<place id="S"><name><text>Старт</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
+<place id="C"><name><text>Ядра</text></name><initialMarking><text>4</text></initialMarking><graphics><position x="640" y="220"/></graphics></place>
+<place id="E"><name><text>Матрицю C обчислено</text></name><graphics><position x="1140" y="400"/></graphics></place>
+<place id="E0"><name><text>Елементи C потоку p</text></name><graphics><position x="440" y="400"/></graphics></place>
+<place id="F0"><name><text>Обчислені елементи</text></name><graphics><position x="820" y="400"/></graphics></place>
+<place id="W0"><name><text>Потік p вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="640" y="540"/></graphics></place>
+<place id="E1"><name><text>Елементи C потоку p</text></name><graphics><position x="440" y="820"/></graphics></place>
+<place id="F1"><name><text>Обчислені елементи</text></name><graphics><position x="820" y="820"/></graphics></place>
+<place id="W1"><name><text>Потік p вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="640" y="960"/></graphics></place>
+<place id="E2"><name><text>Елементи C потоку p</text></name><graphics><position x="440" y="1240"/></graphics></place>
+<place id="F2"><name><text>Обчислені елементи</text></name><graphics><position x="820" y="1240"/></graphics></place>
+<place id="W2"><name><text>Потік p вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="640" y="1380"/></graphics></place>
+<place id="E3"><name><text>Елементи C потоку p</text></name><graphics><position x="440" y="1660"/></graphics></place>
+<place id="F3"><name><text>Обчислені елементи</text></name><graphics><position x="820" y="1660"/></graphics></place>
+<place id="W3"><name><text>Потік p вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="640" y="1800"/></graphics></place>
+<transition id="T0"><name><text>Створення потоків</text></name><graphics><position x="240" y="400"/></graphics></transition>
+<transition id="J"><name><text>Завершення потоків</text></name><graphics><position x="1020" y="400"/></graphics></transition>
+<transition id="M0"><name><text></text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>8.0</timeDelay><delayMeanValue>8.0</delayMeanValue></toolspecific><graphics><position x="640" y="400"/></graphics></transition>
+<transition id="M1"><name><text></text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>8.0</timeDelay><delayMeanValue>8.0</delayMeanValue></toolspecific><graphics><position x="640" y="820"/></graphics></transition>
+<transition id="M2"><name><text></text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>8.0</timeDelay><delayMeanValue>8.0</delayMeanValue></toolspecific><graphics><position x="640" y="1240"/></graphics></transition>
+<transition id="M3"><name><text></text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>8.0</timeDelay><delayMeanValue>8.0</delayMeanValue></toolspecific><graphics><position x="640" y="1660"/></graphics></transition>
+<arc id="a1" source="S" target="T0"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="J" target="E"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="T0" target="E0"><inscription><text>16</text></inscription></arc>
+<arc id="a4" source="F0" target="J"><inscription><text>16</text></inscription></arc>
+<arc id="a5" source="E0" target="M0"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="M0" target="F0"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="W0" target="M0"><inscription><text>1</text></inscription></arc>
+<arc id="a8" source="M0" target="W0"><inscription><text>1</text></inscription></arc>
+<arc id="a9" source="C" target="M0"><inscription><text>1</text></inscription></arc>
+<arc id="a10" source="M0" target="C"><inscription><text>1</text></inscription></arc>
+<arc id="a11" source="T0" target="E1"><inscription><text>16</text></inscription></arc>
+<arc id="a12" source="F1" target="J"><inscription><text>16</text></inscription></arc>
+<arc id="a13" source="E1" target="M1"><inscription><text>1</text></inscription></arc>
+<arc id="a14" source="M1" target="F1"><inscription><text>1</text></inscription></arc>
+<arc id="a15" source="W1" target="M1"><inscription><text>1</text></inscription></arc>
+<arc id="a16" source="M1" target="W1"><inscription><text>1</text></inscription></arc>
+<arc id="a17" source="C" target="M1"><inscription><text>1</text></inscription></arc>
+<arc id="a18" source="M1" target="C"><inscription><text>1</text></inscription></arc>
+<arc id="a19" source="T0" target="E2"><inscription><text>16</text></inscription></arc>
+<arc id="a20" source="F2" target="J"><inscription><text>16</text></inscription></arc>
+<arc id="a21" source="E2" target="M2"><inscription><text>1</text></inscription></arc>
+<arc id="a22" source="M2" target="F2"><inscription><text>1</text></inscription></arc>
+<arc id="a23" source="W2" target="M2"><inscription><text>1</text></inscription></arc>
+<arc id="a24" source="M2" target="W2"><inscription><text>1</text></inscription></arc>
+<arc id="a25" source="C" target="M2"><inscription><text>1</text></inscription></arc>
+<arc id="a26" source="M2" target="C"><inscription><text>1</text></inscription></arc>
+<arc id="a27" source="T0" target="E3"><inscription><text>16</text></inscription></arc>
+<arc id="a28" source="F3" target="J"><inscription><text>16</text></inscription></arc>
+<arc id="a29" source="E3" target="M3"><inscription><text>1</text></inscription></arc>
+<arc id="a30" source="M3" target="F3"><inscription><text>1</text></inscription></arc>
+<arc id="a31" source="W3" target="M3"><inscription><text>1</text></inscription></arc>
+<arc id="a32" source="M3" target="W3"><inscription><text>1</text></inscription></arc>
+<arc id="a33" source="C" target="M3"><inscription><text>1</text></inscription></arc>
+<arc id="a34" source="M3" target="C"><inscription><text>1</text></inscription></arc>
+</page>
+</net>
+</pnml>
