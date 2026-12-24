@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Клієнт-серверне застосування</text></name>
+<page id="object0">
+<place id="C"><name><text>Камери</text></name><initialMarking><text>200</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
+<place id="B"><name><text>Буфер зображень</text></name><graphics><position x="460" y="400"/></graphics></place>
+<place id="R"><name><text>Результати</text></name><graphics><position x="840" y="400"/></graphics></place>
+<place id="E"><name><text>Збережено</text></name><graphics><position x="1160" y="400"/></graphics></place>
+<place id="K"><name><text>Канали сервера</text></name><initialMarking><text>100</text></initialMarking><graphics><position x="660" y="560"/></graphics></place>
+<place id="D"><name><text>Канали бази даних</text></name><initialMarking><text>10</text></initialMarking><graphics><position x="1020" y="560"/></graphics></place>
+<transition id="T1"><name><text>Надходження пакета</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>3600.0</timeDelay><delayMeanValue>3600.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="260" y="400"/></graphics></transition>
+<transition id="T2"><name><text>Обробка зображення</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>2.0</timeDelay><delayMeanValue>2.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="660" y="400"/></graphics></transition>
+<transition id="T3"><name><text>Збереження в БД</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>0.1</timeDelay><delayMeanValue>0.1</delayMeanValue></toolspecific><graphics><position x="1020" y="400"/></graphics></transition>
+<arc id="a1" source="C" target="T1"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="T1" target="C"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="T1" target="B"><inscription><text>6</text></inscription></arc>
+<arc id="a4" source="B" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a5" source="T2" target="R"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="R" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="T3" target="E"><inscription><text>1</text></inscription></arc>
+<arc id="a8" source="K" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a9" source="T2" target="K"><inscription><text>1</text></inscription></arc>
+<arc id="a10" source="D" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a11" source="T3" target="D"><inscription><text>1</text></inscription></arc>
+</page>
+</net>
+</pnml>

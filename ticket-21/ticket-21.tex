@@ -1,0 +1,240 @@
+% Збірка: xelatex ticket-21.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 21\par}
+
+\section{Математичний опис стохастичної мережі Петрі}
+
+Стохастична мережа Петрі -- це мережа Петрі, переходи якої мають часові затримки, зокрема випадкові, а конфлікти переходів розв’язуються за пріоритетами та ймовірностями.
+
+\subsection{Формальне визначення}
+\[N=(P,\,T,\,A,\,W,\,K,\,I,\,R),\]
+де:
+\begin{itemize}
+\item $P=\{P_1,P_2,\dots\}$ -- множина позицій;
+\item $T=\{T_1,T_2,\dots\}$ -- множина переходів, $P\cap T=\varnothing$;
+\item $A\subseteq(P\times T\cup T\times P)$ -- множина дуг;
+\item $W:A\cup I\to\mathbb{N}$ -- кратності дуг;
+\item $K=\{(c_T,b_T)\}$ -- пріоритет $c_T$ та ймовірність запуску $b_T\in[0;1]$ кожного переходу;
+\item $I\subseteq P\times T$ -- множина інформаційних дуг, які не забирають маркери;
+\item $R:T\to\mathbb{R}_{+}$ -- часові затримки переходів, детерміновані або випадкові.
+\end{itemize}
+
+Множини вхідних і вихідних позицій переходу позначають ${}^{\bullet}T$ та $T^{\bullet}$, множини вхідних і вихідних переходів позиції -- ${}^{\bullet}P$ та $P^{\bullet}$.
+
+\subsection{Стан мережі}
+Стан у момент часу $t$ складається зі стану позицій та стану переходів:
+\[S(t)=(M(t),\,E(t)),\]
+де $M(t)$ -- маркірування, а $E(t)=\{E_T(t)\}$ -- множини моментів виходу маркерів з переходів. Кожному активному каналу переходу відповідає один момент. Якщо активних каналів немає, $E_T(t)=\{\infty\}$.
+
+\subsection{Вихід маркерів з переходів}
+Перетворення $D^{+}$ виконують для переходів, у яких момент виходу дорівнює моменту найближчої події $t_n$. Нехай $s_T$ -- кількість таких каналів переходу $T$. Тоді:
+\[M^{+}_P(t_n)=M_P(t_{n-1})+\sum_{T\in{}^{\bullet}P}W_{T,P}\cdot s_T,\]
+а відповідні моменти видаляються з множини $E_T$.
+
+\subsection{Вхід маркерів у переходи}
+Умову запуску описує предикат $Z(T,t_n)$, який дорівнює 1, якщо $M_P\ge W_{P,T}$ для всіх $P\in{}^{\bullet}T$. З переходів, для яких $Z=1$, обирають один за пріоритетом та ймовірністю запуску. Перетворення $D^{-}$ повторюють $m$ разів, доки жоден перехід не може запуститися:
+\[M_P(t_n)=M^{+}_P(t_n)-\sum_{T\in P^{\bullet}}W_{P,T}\cdot u_T,\]
+де $u_T$ -- кількість входів у перехід $T$. Для кожного входу до $E_T$ додається момент $t_n+R_T$. За інформаційними дугами маркери не віднімаються.
+
+\subsection{Рівняння станів}
+\[\begin{cases}t_n=\min\limits_T\min\limits_q\,[E_T(t_{n-1})]_q,\\ S(t_1)=(D^{-})^{m}(S(t_0)),\\ S(t_n)=(D^{-})^{m}\bigl(D^{+}(S(t_{n-1}))\bigr),\quad n=2,3,\dots\end{cases}\]
+
+\subsection{Матричні рівняння}
+Нехай $a^{-}$ та $a^{+}$ -- матриці входів і виходів, $a=a^{+}-a^{-}$, $v(t)$ -- вектор кількості активних каналів, $\gamma(t)$ та $\eta(t)$ -- вектори кількості входів у переходи та виходів з них. Вектор розширеного маркірування враховує також маркери, які очікують виходу з переходів:
+\[\mu(t)=M(t)+a^{+}\cdot v(t).\]
+
+Тоді матричні рівняння станів мають вигляд:
+\[\begin{cases}\mu(t_n)=\mu(t_0)+a\cdot\gamma(t_n),\\ \eta(t_n)=v(t_0)-v(t_n)+\gamma(t_n).\end{cases}\]
+
+Якщо всі затримки нульові, то $v=0$, $\mu=M$, і отримуємо рівняння базової мережі Петрі $M'=M+a\cdot\gamma$.
+
+\clearpage
+\section{Загальні складові сучасного програмного забезпечення з імітаційного моделювання}
+
+Сучасне програмне забезпечення з імітаційного моделювання охоплює весь процес роботи з моделлю: побудову, запуск, збір статистики, експерименти та представлення результатів. Приклади: GPSS, Arena, Simio, AnyLogic, CPN Tools, PetriObjModelPaint.
+
+\subsection{Основні складові}
+\begin{itemize}
+\item комплекс елементів для складання моделей. Це блоки або об’єкти, з яких будують модель. Наприклад, модулі Create, Process, Decide в Arena, блоки GENERATE, SEIZE в GPSS, позиції та переходи в CPN Tools;
+\item графічний редактор для складання, редагування та збереження моделі. Зазвичай він перевіряє правильність з’єднань і дозволяє створювати ієрархічні моделі;
+\item алгоритм імітації, який просуває модельний час і змінює стан моделі, та генератори випадкових величин;
+\item модуль збору статистичних даних: стандартний набір характеристик (довжини черг, завантаження ресурсів, час очікування) або налаштований користувачем;
+\item модуль управління збором статистики: час моделювання, час розгону моделі, кількість прогонів, перелік даних для збору;
+\item модуль експериментальних досліджень: дослідження відгуку в часі, факторний експеримент, пошук оптимальних значень параметрів;
+\item анімація процесу функціонування у 2D або 3D. Вона допомагає перевірити модель і пояснити її замовнику;
+\item тестові моделі, які демонструють можливості програми;
+\item модуль аналізу властивостей моделі. Наприклад, аналіз обмеженості та активності мережі Петрі.
+\end{itemize}
+
+\subsection{Сучасні тенденції}
+\begin{itemize}
+\item паралельна реалізація алгоритму імітації на багатоядерних та багатопроцесорних системах;
+\item віддалена робота з моделлю та хмарні технології;
+\item предметно-орієнтовані середовища, наприклад для комп’ютерних мереж або виробництва;
+\item поєднання різних підходів до моделювання в одній програмі.
+\end{itemize}
+
+\clearpage
+\section{Мережа Петрі клієнт-серверного застосування}
+
+За одиницю часу взято секунду. Інтервал між пакетами (60 хв = 3600 с) та час обробки зображення (2 с) мають експоненціальний розподіл, а збереження триває 100 мс = 0,1 с.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(2.31,0.11);
+\draw[->] (2.31,-0.11)--(0.35,-0.11);
+\draw[->] (2.49,0.00)--(4.85,0.00);
+\node[fill=white,inner sep=1pt] at (3.67,0.00) {6};
+\draw[->] (5.55,0.00)--(7.81,0.00);
+\draw[->] (7.99,0.00)--(10.25,0.00);
+\draw[->] (10.95,0.00)--(12.91,0.00);
+\draw[->] (13.09,0.00)--(14.85,0.00);
+\draw[->] (7.79,-1.95)--(7.79,-0.50);
+\draw[->] (8.01,-0.50)--(8.01,-1.95);
+\draw[->] (12.89,-1.95)--(12.89,-0.50);
+\draw[->] (13.11,-0.50)--(13.11,-1.95);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Камери}}] at (0,0) {200};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буфер\\зображень}}] at (5.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Результати}}] at (10.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Збережено}}] at (15.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали\\сервера}}] at (7.9,-2.3) {100};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали\\бази даних}}] at (13,-2.3) {10};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження пакета\\$t=exp(3600)$}}] at (2.4,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обробка зображення\\$t=exp(2)$}}] at (7.9,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Збереження в БД\\$t=0{,}1$}}] at (13,0) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа Петрі клієнт-серверного застосування}\label{fig:21}
+\end{figure}
+
+\begin{itemize}
+\item 200 маркерів у позиції «Камери» відповідають 200 незалежним камерам. Перехід «Надходження пакета» багатоканальний: він повертає маркер камери та додає в буфер 6 маркерів, бо в пакеті 6 зображень;
+\item перехід «Обробка зображення» забирає зображення з буфера та один канал сервера. Каналів 100, тому одночасно обробляється не більше 100 зображень;
+\item перехід «Збереження в БД» забирає результат та один канал бази даних. Каналів 10, тому одночасно зберігається не більше 10 зображень.
+\end{itemize}
+
+Буфер у моделі необмежений. Його величина, що гарантує безвідмовну роботу сервера, дорівнює найбільшій кількості маркерів у позиції «Буфер зображень» за час моделювання.
+
+У результаті імітації (10 запусків по 10 діб) найбільша кількість маркерів у буфері дорівнює 6, тобто достатньо буфера на 6 зображень -- один пакет. Це пояснюється тим, що в середньому зайнято лише $200\cdot6/3600\cdot2\approx0{,}67$ каналу зі 100, тому пакет одразу надходить на обробку.
+
+\clearpage
+\section{Алгоритм імітації обслуговування клієнтів у супермаркеті}
+
+\subsection{Формалізація}
+Представимо супермаркет мережею масового обслуговування з десяти одноканальних СМО з необмеженими чергами. Інтервал надходження та час обслуговування задані середніми значеннями, тому вважаємо їх експоненціальними. Одиниця часу -- хвилина, робочий день триває 8 годин, тобто 480 хвилин.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\draw[->] (-2.8,0)--node[above]{$t=exp(1)$}(0,0);
+\draw(0,1.5)--(0,-1.6);
+\pic at (1.65,1.5) {queue};
+\coordinate (k1-in) at (1.3,1.5);
+\node[dev] (k1d) at (3.1,1.5) {$K_{1}$};\draw (2.0,1.5)--(k1d);\coordinate (k1-out) at (3.55,1.5);\coordinate (k1-b) at (3.1,0.75);
+\node at (3.1,0.75) {};
+\draw[->] (0,1.5)--(1.3,1.5);
+\draw[->] (k1-out)--(4.8,1.5) node[right]{$t=exp(9)$};
+\pic at (1.65,0.4) {queue};
+\coordinate (k2-in) at (1.3,0.4);
+\node[dev] (k2d) at (3.1,0.4) {$K_{2}$};\draw (2.0,0.4)--(k2d);\coordinate (k2-out) at (3.55,0.4);\coordinate (k2-b) at (3.1,-0.35);
+\node at (3.1,-0.35) {};
+\draw[->] (0,0.4)--(1.3,0.4);
+\draw[->] (k2-out)--(4.8,0.4) node[right]{$t=exp(9)$};
+\pic at (1.65,-1.6) {queue};
+\coordinate (k10-in) at (1.3,-1.6);
+\node[dev] (k10d) at (3.1,-1.6) {$K_{10}$};\draw (2.0,-1.6)--(k10d);\coordinate (k10-out) at (3.55,-1.6);\coordinate (k10-b) at (3.1,-2.35);
+\node at (3.1,-2.35) {};
+\draw[->] (0,-1.6)--(1.3,-1.6);
+\draw[->] (k10-out)--(4.8,-1.6) node[right]{$t=exp(9)$};
+\node at (3.1,-.5) {$\vdots$};\node[align=center] at (-1.5,-.9) {вибір\\найкоротшої\\черги};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа масового обслуговування супермаркету}\label{fig:m21}
+\end{figure}
+
+Клієнт обирає касу, де найменше людей разом із тим, кого обслуговують. Стан моделі визначають довжина черги та стан кожної каси (0 -- вільна, 1 -- зайнята). У моделі є дві події: надходження клієнта та завершення обслуговування в касі.
+
+\subsection{Алгоритм}
+Час просувається до найближчої події:
+\begin{enumerate}
+\item створити елемент надходження та десять кас, задати початковий стан;
+\item знайти найменший момент наступної події $t_{next}$ серед усіх елементів;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути поточний час: $t_{curr}=t_{next}$;
+\item виконати події, час яких настав, і змінити стан моделі;
+\item повторювати кроки 2--5, доки $t_{curr}<480$, після чого вивести результат.
+\end{enumerate}
+
+Ці кроки реалізовані в таких методах:
+\begin{itemize}
+\item конструювання моделі -- \code{main()};
+\item просування модельного часу -- \code{simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{inAct()} та \code{outAct()} класів \code{Create} і \code{Process};
+\item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()} класу \code{Model}.
+\end{itemize}
+
+\Needspace*{8\baselineskip}
+\subsection{Код програми}
+\lstinputlisting{SimModel.java}
+
+Середній час очікування дорівнює сумарному часу перебування клієнтів у чергах, поділеному на кількість клієнтів.
+
+У результаті імітації середній час очікування в черзі до касира становить близько 6,3 хвилини (середнє за 1000 робочих днів).
+
+\end{document}
