@@ -178,14 +178,19 @@ void goNext() {
 \clearpage
 \section{Петрі-об’єктна модель клієнт-серверного застосування}
 
-За одиницю часу взято секунду. Інтервал між пакетами (50 хв = 3000 с) та час обробки зображення (2 с) мають експоненціальний розподіл, а збереження в базі даних триває 10 мкс = $10^{-5}$ с. Модель складається з трьох Петрі-об’єктів: «Відеокамери», «Сервер» та «База даних».
+За одиницю часу взято секунду. Інтервал між пакетами (50 хв = 3000 с) та час обробки зображення (2 с) мають експоненціальний розподіл, а збереження в базі даних триває 10 мкс = $10^{-5}$ с. Модель складається з Петрі-об’єктів трьох класів: «Відеокамера» (500 об’єктів), «Сервер» та «База даних» (по одному об’єкту).
 
 \begin{figure}[H]\centering
 \begin{adjustbox}{max width=\textwidth}
 \begin{tikzpicture}[font=\small\linespread{1}\selectfont]
-\draw[rounded corners,gray] (-0.9,-1.4) rectangle (6.5,1.8);\node[above right] at (-0.9,1.8) {Відеокамери};
-\draw[rounded corners,gray] (6.9,-3.4) rectangle (15,1.8);\node[above right] at (6.9,1.8) {Сервер};
-\draw[rounded corners,gray] (6.9,-7.3) rectangle (15,-4.3);\node[above right] at (6.9,-4.3) {База даних};
+\draw[rounded corners,gray,fill=white] (-0.4,-1.9) rectangle (6.7,1.3);
+\draw[rounded corners,gray,fill=white] (-0.65,-1.65) rectangle (6.45,1.55);
+\draw[rounded corners,gray,fill=white] (-0.9,-1.4) rectangle (6.2,1.8);
+\node[above right] at (-0.9,1.8) {Відеокамера$_i$, $i=1\dots500$};
+\draw[rounded corners,gray] (6.9,-3.4) rectangle (15,1.8);
+\node[above right] at (6.9,1.8) {Сервер};
+\draw[rounded corners,gray] (6.9,-7.3) rectangle (15,-4.3);
+\node[above right] at (6.9,-4.3) {База даних};
 \draw[->] (0.35,0.11)--(2.31,0.11);
 \draw[->] (2.31,-0.11)--(0.35,-0.11);
 \draw[->] (8.95,0.00)--(10.91,0.00);
@@ -194,16 +199,16 @@ void goNext() {
 \draw[->] (11.11,-0.50)--(11.11,-1.95);
 \draw[->] (13.25,-6.00)--(11.09,-6.00);
 \draw[->] (10.91,-6.00)--(8.95,-6.00);
-\draw[->] (2.49,0.00)--(4.55,0.00);
-\node[fill=white,inner sep=1pt] at (3.52,0.00) {10};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Камери}}] at (0,0) {500};
-\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буфер зображень}}] at (4.9,0) {};
+\draw[->] (2.49,0.00)--(4.25,0.00);
+\node[fill=white,inner sep=1pt] at (3.37,0.00) {10};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Готова}}] at (0,0) {$\bullet$};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буфер зображень}}] at (4.6,0) {};
 \node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буфер зображень}}] at (8.6,0) {};
 \node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Результати}}] at (13.6,0) {};
 \node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вільні канали}}] at (11,-2.3) {100};
 \node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Результати}}] at (13.6,-6) {};
 \node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Збережено}}] at (8.6,-6) {};
-\draw[dashed,gray] (5.25,0.00)--(8.25,0.00);
+\draw[dashed,gray] (4.95,0.00)--(8.25,0.00);
 \draw[dashed,gray] (13.60,-0.85)--(13.60,-5.65);
 \node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження пакета\\$t=exp(3000)$}}] at (2.4,0) {};
 \node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обробка зображення\\$t=exp(2)$}}] at (11,0) {};
@@ -215,16 +220,16 @@ void goNext() {
 
 Призначення Петрі-об’єктів:
 \begin{itemize}
-\item «Відеокамери»: 500 маркерів у позиції «Камери» відповідають 500 незалежним камерам. Перехід «Надходження пакета» повертає маркер камери та передає 10 маркерів у «Буфер зображень», бо в пакеті 10 зображень;
-\item «Сервер»: перехід «Обробка зображення» забирає зображення з буфера та один вільний канал. Каналів 100, тому одночасно обробляється не більше 100 зображень;
+\item «Відеокамера»: клас описує одну камеру, у моделі створено 500 його об’єктів. Перехід «Надходження пакета» повертає маркер у позицію «Готова» та передає 10 маркерів у «Буфер зображень», бо в пакеті 10 зображень;
+\item «Сервер»: перехід «Обробка зображення» забирає зображення з буфера та один вільний канал. Каналів 100, як задано в умові;
 \item «База даних»: перехід «Збереження в БД» записує результат. Обмеження на кількість одночасних записів в умові немає.
 \end{itemize}
 
-Об’єкти «Відеокамери» та «Сервер» з’єднані спільною позицією «Буфер зображень», а «Сервер» та «База даних» -- позицією «Результати».
+Кожний об’єкт «Відеокамера» з’єднаний із «Сервером» через одну спільну позицію «Буфер зображень», а «Сервер» та «База даних» -- позицією «Результати».
 
 Величина буфера, що гарантує безвідмовну роботу сервера, дорівнює найбільшій кількості маркерів у позиції «Буфер зображень» за час моделювання.
 
-У результаті імітації (20 запусків по 10 діб) вона дорівнює 10, тобто достатньо буфера на один пакет: у середньому зайнято лише $500\cdot10/3000\cdot2\approx3{,}3$ каналу зі 100.
+У результаті імітації (20 запусків по 10 діб) вона дорівнює 10, тобто достатньо буфера на один пакет, бо в середньому зайнято лише $500\cdot10/3000\cdot2\approx3{,}3$ каналу зі 100.
 
 \clearpage
 \section{Рівняння регресії відгуку моделі}
