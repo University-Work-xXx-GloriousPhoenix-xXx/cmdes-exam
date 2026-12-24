@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Порт</text></name>
+<page id="object0">
+<place id="G"><name><text>Надходження танкерів</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
+<place id="Q1"><name><text>Черга основних</text></name><graphics><position x="360" y="400"/></graphics></place>
+<place id="B1"><name><text>Біля причалу</text></name><graphics><position x="640" y="400"/></graphics></place>
+<place id="L1"><name><text>Завантажені</text></name><graphics><position x="880" y="400"/></graphics></place>
+<place id="E1"><name><text>Відпливли</text></name><graphics><position x="1160" y="400"/></graphics></place>
+<place id="S"><name><text>Місця в порту</text></name><initialMarking><text>7</text></initialMarking><graphics><position x="760" y="560"/></graphics></place>
+<place id="D"><name><text>Буксир</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="760" y="700"/></graphics></place>
+<place id="W"><name><text>Немає шторму</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="760" y="840"/></graphics></place>
+<place id="Q2"><name><text>Черга додаткових</text></name><initialMarking><text>3</text></initialMarking><graphics><position x="360" y="1040"/></graphics></place>
+<place id="B2"><name><text>Біля причалу</text></name><graphics><position x="640" y="1040"/></graphics></place>
+<place id="L2"><name><text>Завантажені</text></name><graphics><position x="880" y="1040"/></graphics></place>
+<place id="V"><name><text>У рейсі</text></name><graphics><position x="1040" y="1200"/></graphics></place>
+<place id="N"><name><text>Очікування шторму</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="760"/></graphics></place>
+<place id="X"><name><text>Шторм почався</text></name><graphics><position x="360" y="760"/></graphics></place>
+<transition id="T1"><name><text>Прибуття</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>11.0</timeDelay><delayMeanValue>11.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="240" y="400"/></graphics></transition>
+<transition id="T2"><name><text>Причалювання</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="500" y="400"/></graphics></transition>
+<transition id="T3"><name><text>Вантаження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>24.0</timeDelay><delayMeanValue>24.0</delayMeanValue><standardDeviation>3.0</standardDeviation><distribution>unif</distribution></toolspecific><graphics><position x="760" y="400"/></graphics></transition>
+<transition id="T4"><name><text>Відчалювання</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="1040" y="400"/></graphics></transition>
+<transition id="T5"><name><text>Причалювання</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="500" y="1040"/></graphics></transition>
+<transition id="T6"><name><text>Вантаження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>21.0</timeDelay><delayMeanValue>21.0</delayMeanValue><standardDeviation>3.0</standardDeviation><distribution>unif</distribution></toolspecific><graphics><position x="760" y="1040"/></graphics></transition>
+<transition id="T7"><name><text>Відчалювання</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="1040" y="1040"/></graphics></transition>
+<transition id="T8"><name><text>Рейс до Англії</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>240.0</timeDelay><delayMeanValue>240.0</delayMeanValue><standardDeviation>24.0</standardDeviation><distribution>unif</distribution></toolspecific><graphics><position x="700" y="1200"/></graphics></transition>
+<transition id="T9"><name><text>Початок шторму</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>48.0</timeDelay><delayMeanValue>48.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="240" y="760"/></graphics></transition>
+<transition id="T10"><name><text>Шторм</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>4.0</timeDelay><delayMeanValue>4.0</delayMeanValue><standardDeviation>2.0</standardDeviation><distribution>unif</distribution></toolspecific><graphics><position x="240" y="920"/></graphics></transition>
+<arc id="a1" source="G" target="T1"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="T1" target="G"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="T1" target="Q1"><inscription><text>1</text></inscription></arc>
+<arc id="a4" source="Q1" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a5" source="T2" target="B1"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="B1" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="T3" target="L1"><inscription><text>1</text></inscription></arc>
+<arc id="a8" source="L1" target="T4"><inscription><text>1</text></inscription></arc>
+<arc id="a9" source="T4" target="E1"><inscription><text>1</text></inscription></arc>
+<arc id="a10" source="Q2" target="T5"><inscription><text>1</text></inscription></arc>
+<arc id="a11" source="T5" target="B2"><inscription><text>1</text></inscription></arc>
+<arc id="a12" source="B2" target="T6"><inscription><text>1</text></inscription></arc>
+<arc id="a13" source="T6" target="L2"><inscription><text>1</text></inscription></arc>
+<arc id="a14" source="L2" target="T7"><inscription><text>1</text></inscription></arc>
+<arc id="a15" source="T7" target="V"><inscription><text>1</text></inscription></arc>
+<arc id="a16" source="V" target="T8"><inscription><text>1</text></inscription></arc>
+<arc id="a17" source="T8" target="Q2"><inscription><text>1</text></inscription></arc>
+<arc id="a18" source="S" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a19" source="D" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a20" source="W" target="T2"><inscription><text>1</text></inscription><toolspecific tool="PetriObjModel" version="2.8.1"><informational>true</informational></toolspecific></arc>
+<arc id="a21" source="D" target="T4"><inscription><text>1</text></inscription></arc>
+<arc id="a22" source="W" target="T4"><inscription><text>1</text></inscription><toolspecific tool="PetriObjModel" version="2.8.1"><informational>true</informational></toolspecific></arc>
+<arc id="a23" source="T2" target="D"><inscription><text>1</text></inscription></arc>
+<arc id="a24" source="T4" target="D"><inscription><text>1</text></inscription></arc>
+<arc id="a25" source="T4" target="S"><inscription><text>1</text></inscription></arc>
+<arc id="a26" source="S" target="T5"><inscription><text>1</text></inscription></arc>
+<arc id="a27" source="D" target="T5"><inscription><text>1</text></inscription></arc>
+<arc id="a28" source="W" target="T5"><inscription><text>1</text></inscription><toolspecific tool="PetriObjModel" version="2.8.1"><informational>true</informational></toolspecific></arc>
+<arc id="a29" source="D" target="T7"><inscription><text>1</text></inscription></arc>
+<arc id="a30" source="W" target="T7"><inscription><text>1</text></inscription><toolspecific tool="PetriObjModel" version="2.8.1"><informational>true</informational></toolspecific></arc>
+<arc id="a31" source="T5" target="D"><inscription><text>1</text></inscription></arc>
+<arc id="a32" source="T7" target="D"><inscription><text>1</text></inscription></arc>
+<arc id="a33" source="T7" target="S"><inscription><text>1</text></inscription></arc>
+<arc id="a34" source="N" target="T9"><inscription><text>1</text></inscription></arc>
+<arc id="a35" source="T9" target="X"><inscription><text>1</text></inscription></arc>
+<arc id="a36" source="T10" target="N"><inscription><text>1</text></inscription></arc>
+<arc id="a37" source="X" target="T10"><inscription><text>1</text></inscription></arc>
+<arc id="a38" source="W" target="T10"><inscription><text>1</text></inscription></arc>
+<arc id="a39" source="T10" target="W"><inscription><text>1</text></inscription></arc>
+</page>
+</net>
+</pnml>

@@ -1,0 +1,303 @@
+% Збірка: xelatex ticket-08.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 8\par}
+
+\section{Алгоритм імітаційного моделювання дискретно-подійної системи}
+
+Дискретно-подійна система -- це система, яка описується дискретною множиною станів і множиною подій. Подія -- це миттєва зміна стану системи. Між подіями стан не змінюється.
+
+Алгоритм імітації відтворює упорядковану в часі послідовність подій системи за допомогою комп’ютерної програми.
+
+\subsection{Складові алгоритму}
+Щоб побудувати алгоритм імітації, розробляють три частини:
+\begin{itemize}
+\item алгоритм просування модельного часу;
+\item алгоритм зміни стану моделі в залежності від часу;
+\item алгоритм збирання інформації про поведінку моделі.
+\end{itemize}
+
+\subsection{Просування модельного часу}
+Модельний час просувають одним із трьох способів:
+\begin{itemize}
+\item за принципом Δt: час збільшується на сталий крок. Спосіб простий, але малий крок сповільнює імітацію, а великий знижує точність;
+\item за принципом найближчої події: час одразу переходить у момент наступної події. Спосіб точний і не витрачає обчислень на інтервали без подій;
+\item за принципом послідовного проведення об’єктів уздовж моделі.
+\end{itemize}
+
+\subsection{Зміна стану моделі}
+Стан змінюють способом, орієнтованим на події, на дії або на процеси. Найчастіше для кожної події описують, як вона змінює стан і які наступні події планує.
+
+\subsection{Узагальнена схема алгоритму}
+\begin{enumerate}
+\item ввести початкові дані та задати початковий стан моделі;
+\item знайти найменший момент наступної події $t_{next}$;
+\item зібрати статистику за інтервал $\Delta t=t_{next}-t_{curr}$;
+\item просунути модельний час: $t_{curr}=t_{next}$;
+\item виконати подію: змінити стан моделі та запланувати наступні події;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$;
+\item вивести результати моделювання.
+\end{enumerate}
+
+Основний цикл алгоритму мовою Java:
+
+\begin{lstlisting}
+while (tcurr < timeModeling) {
+    tnext = Double.MAX_VALUE;
+    for (Element e : list)
+        tnext = Math.min(tnext, e.tnext);
+    for (Element e : list)
+        e.doStatistics(tnext - tcurr);
+    tcurr = tnext;
+    for (Element e : list)
+        e.tcurr = tcurr;
+    for (Element e : list)
+        if (e.tnext == tcurr)
+            e.outAct();
+}
+\end{lstlisting}
+
+\subsection{Збирання статистики}
+Інтервали між подіями мають різну довжину, тому середні значення обчислюють з урахуванням часу. Наприклад, середня довжина черги та середній час очікування:
+\[L=\frac{\sum_i L_i\,\Delta t_i}{T_{mod}},\qquad Q=\frac{\sum_i L_i\,\Delta t_i}{N},\]
+де $L_i$ -- довжина черги на інтервалі $\Delta t_i$, $N$ -- кількість обслугованих об’єктів.
+
+\subsection{Проблеми розробки}
+Якщо кілька подій відбуваються в один момент часу, потрібно визначити правильну послідовність їх виконання. Готовий алгоритм верифікують: змінюють вхідні змінні та перевіряють, чи відповідає реакція моделі задуму.
+
+\clearpage
+\section{Еволюційні методи пошуку оптимальних значень параметрів}
+
+Еволюційні методи використовують, щоб знайти значення параметрів, за яких відгук імітаційної моделі найкращий (мінімальний або максимальний). Вони придатні для моделей з великою кількістю параметрів і складною залежністю відгуку від них, коли факторний експеримент потребував би надто багато прогонів.
+
+\subsection{Основні поняття}
+\begin{itemize}
+\item елемент популяції -- набір параметрів моделі $A=(a_1,a_2,\dots,a_k)$;
+\item популяція -- множина таких наборів;
+\item генерування -- номер популяції;
+\item пристосованість елемента -- значення відгуку моделі $y$ для його параметрів.
+\end{itemize}
+
+\subsection{Алгоритм}
+\begin{enumerate}
+\item сформувати початкову популяцію з випадкових значень параметрів в області допустимих значень;
+\item запустити імітаційну модель для кожного елемента популяції та отримати відгук;
+\item виконати відбір: упорядкувати елементи за значенням відгуку і знищити найгірші, наприклад половину;
+\item виконати схрещування: випадково обрати пари елементів і створити з них нащадків;
+\item виконати мутацію нащадків;
+\item сформувати наступну популяцію з відібраних елементів та нащадків;
+\item повторювати кроки 2--6, доки не виконана умова зупинки.
+\end{enumerate}
+
+\subsection{Оператори}
+Схрещування (кросовер). Для батьків $A_j$ та $A_k$ частина параметрів нащадка береться від першого, а інша -- від другого:
+\[A_{new}=(a_{j1},\,a_{k2},\,a_{k3},\,a_{j4},\dots).\]
+
+Які саме параметри успадковуються від кожного з батьків, визначають випадково.
+
+Мутація. До параметра нащадка додають випадкове відхилення:
+\[a'_i=a_i+\delta,\qquad \delta\in\{-1,\,0,\,1\},\]
+де значення $\delta$ рівноймовірні. Мутація дозволяє знаходити значення, яких не було в попередніх популяціях, і не зупинятися на локальному оптимумі.
+
+\subsection{Умова зупинки}
+Пошук завершують, якщо перехід до наступної популяції суттєво не поліпшує найкраще значення відгуку (досягнута задана точність) або виконано максимальну кількість генерувань.
+
+\subsection{Приклад}
+Потрібно знайти тривалості фаз світлофора, за яких середня черга автомобілів найменша. Елемент популяції -- набір тривалостій фаз. Початкова популяція містить 20 випадкових наборів. Кожний набір перевіряють на імітаційній моделі перехрестя, 10 наборів з найменшою чергою залишають, а ще 10 створюють схрещуванням і мутацією.
+
+\subsection{Особливості}
+\begin{itemize}
+\item не потрібно знати вигляд залежності відгуку від параметрів;
+\item прогони для елементів однієї популяції незалежні, тому їх можна виконувати паралельно;
+\item метод знаходить наближене значення оптимуму і потребує багатьох прогонів моделі;
+\item відгук стохастичної моделі випадковий, тому для кожного набору виконують кілька прогонів і беруть середнє.
+\end{itemize}
+
+\clearpage
+\section{Стохастична мережа Петрі роботи порту}
+
+За одиницю часу взято годину. Величини, задані середнім значенням, мають експоненціальний розподіл, а задані у вигляді $a\pm b$ -- рівномірний, тобто $unif(a;\,b)$.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.81,0.11);
+\draw[->] (1.81,-0.11)--(0.35,-0.11);
+\draw[->] (1.99,0.00)--(3.35,0.00);
+\draw[->] (4.05,0.00)--(5.61,0.00);
+\draw[->] (5.79,0.00)--(7.25,0.00);
+\draw[->] (7.95,0.00)--(9.31,0.00);
+\draw[->] (9.49,0.00)--(10.85,0.00);
+\draw[->] (11.55,0.00)--(13.21,0.00);
+\draw[->] (13.39,0.00)--(14.85,0.00);
+\draw[->] (4.05,-9.00)--(5.61,-9.00);
+\draw[->] (5.79,-9.00)--(7.25,-9.00);
+\draw[->] (7.95,-9.00)--(9.31,-9.00);
+\draw[->] (9.49,-9.00)--(10.85,-9.00);
+\draw[->] (11.55,-9.00)--(13.21,-9.00);
+\draw[->] (13.30,-9.50)--(13.30,-10.95);
+\draw[->] (12.95,-11.30)--(8.59,-11.30);
+\draw[->,rounded corners=2pt] (8.41,-11.30)--(2.30,-11.30)--(2.30,-9.00)--(3.35,-9.00);
+\draw[->] (9.20,-2.12)--(5.79,-0.40);
+\draw[->] (9.19,-4.21)--(5.71,-0.47);
+\draw[->,dashed] (9.32,-6.00)--(5.79,-0.40);
+\draw[->] (9.65,-4.06)--(13.13,-0.33);
+\draw[->,dashed] (9.68,-6.00)--(13.21,-0.40);
+\draw[->] (5.87,-0.33)--(9.35,-4.06);
+\draw[->] (13.29,-0.47)--(9.81,-4.21);
+\draw[->] (13.21,-0.40)--(9.80,-2.12);
+\draw[->] (9.33,-2.60)--(5.79,-8.60);
+\draw[->] (9.36,-4.74)--(5.87,-8.67);
+\draw[->,dashed] (9.21,-6.50)--(5.79,-8.60);
+\draw[->] (9.81,-4.60)--(13.29,-8.53);
+\draw[->,dashed] (9.79,-6.50)--(13.21,-8.60);
+\draw[->] (5.71,-8.53)--(9.19,-4.60);
+\draw[->] (13.13,-8.67)--(9.64,-4.74);
+\draw[->] (13.21,-8.60)--(9.67,-2.60);
+\draw[->] (0.35,-5.20)--(1.81,-5.20);
+\draw[->] (1.99,-5.20)--(3.35,-5.20);
+\draw[->] (1.81,-7.00)--(0.23,-5.46);
+\draw[->] (3.48,-5.47)--(1.99,-7.00);
+\draw[->] (9.17,-6.46)--(2.01,-7.18);
+\draw[->] (1.97,-6.96)--(9.14,-6.24);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Надходження\\танкерів}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга\\основних}}] at (3.7,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Біля\\причалу}}] at (7.6,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Завантажені}}] at (11.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відпливли}}] at (15.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Місця\\в порту}}] at (9.5,-2.3) {7};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Буксир}}] at (9.5,-4.4) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Немає\\шторму}}] at (9.5,-6.3) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга\\додаткових}}] at (3.7,-9) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Біля\\причалу}}] at (7.6,-9) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Завантажені}}] at (11.2,-9) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{У рейсі}}] at (13.3,-11.3) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]left:{Очікування\\шторму}}] at (0,-5.2) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Шторм\\почався}}] at (3.7,-5.2) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Прибуття\\$t=exp(11)$}}] at (1.9,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Причалювання\\$t=exp(1)$}}] at (5.7,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Вантаження\\$t=unif(24;\,3)$}}] at (9.4,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Відчалювання\\$t=exp(1)$}}] at (13.3,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Причалювання\\$t=exp(1)$}}] at (5.7,-9) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Вантаження\\$t=unif(21;\,3)$}}] at (9.4,-9) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відчалювання\\$t=exp(1)$}}] at (13.3,-9) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Рейс до Англії\\$t=unif(240;\,24)$}}] at (8.5,-11.3) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Початок шторму\\$t=exp(48)$}}] at (1.9,-5.2) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Шторм\\$t=unif(4;\,2)$}}] at (1.9,-7.4) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Стохастична мережа Петрі роботи порту}\label{fig:08}
+\end{figure}
+
+Основні танкери (верхня частина мережі) прибувають у порт, причалюють, завантажуються та відпливають. Додаткові танкери (нижня частина) роблять те саме, але після відчалювання перевозять нафту в Англію та повертаються в чергу, тому їх завжди три.
+
+Обмеження задані позиціями:
+\begin{itemize}
+\item «Місця в порту» -- 7 маркерів. Танкер забирає маркер на початку причалювання та повертає після відчалювання;
+\item «Буксир» -- 1 маркер. Маркер потрібен для кожного причалювання та відчалювання;
+\item «Немає шторму» -- 1 маркер. Під час шторму маркера немає, тому нове причалювання або відчалювання не починається. Дуги від цієї позиції до переходів буксира інформаційні (пунктир): перехід перевіряє наявність маркера, але не забирає його.
+\end{itemize}
+
+Шторм моделює окремий цикл: перехід «Початок шторму» спрацьовує в середньому через 48 годин, а перехід «Шторм» забирає маркер з позиції «Немає шторму» на $4\pm2$ години. Операцію, яку буксир розпочав до шторму, він завершує.
+
+\subsection{Вихідні характеристики}
+Середній час перебування танкера в порту разом з очікуванням причалювання визначається за формулою Літтла:
+\[\overline{T}=\frac{\overline{M}\cdot T_{mod}}{N},\]
+де $\overline{M}$ -- середня сумарна кількість маркерів у позиції черги, переходах «Причалювання», «Вантаження», «Відчалювання» та позиціях між ними, $N$ -- кількість танкерів, що відчалили за час $T_{mod}$. Для основних та додаткових танкерів її обчислюють окремо.
+
+У результаті імітації середній час перебування в порту основних танкерів становить близько 27 годин, а додаткових -- близько 24 годин.
+
+\clearpage
+\section{Рівняння регресії відгуку моделі}
+
+Виконано повний факторний експеримент типу $2^3$: три фактори на двох рівнях, $N=8$ дослідів. Рівняння регресії з урахуванням взаємодії факторів:
+\[y=b_{0}+b_{1}x_1+b_{2}x_2+b_{3}x_3+b_{12}x_1x_2+b_{13}x_1x_3+b_{23}x_2x_3+b_{123}x_1x_2x_3.\]
+
+\subsection{Нормалізація факторів}
+Кожний фактор переводимо до рівнів --1 та +1:
+\[x_1=\frac{X_1-0{,}02}{0{,}01},\qquad x_2=\frac{X_2-42{,}5}{12{,}5},\qquad x_3=\frac{X_3-1}{0{,}5}.\]
+
+\subsection{Матриця планування}
+\begin{center}\setstretch{1}\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5pt}\begin{tabular}{|*{12}{c|}}\hline $X_1$&$X_2$&$X_3$&$x_0$&$x_1$&$x_2$&$x_3$&$x_1x_2$&$x_1x_3$&$x_2x_3$&$x_1x_2x_3$&$y$\\\hline $0{,}01$&$30$&$1{,}5$&$+$&$-$&$-$&$+$&$+$&$-$&$-$&$+$&$15$\\\hline $0{,}01$&$55$&$0{,}5$&$+$&$-$&$+$&$-$&$-$&$+$&$-$&$+$&$31$\\\hline $0{,}03$&$30$&$0{,}5$&$+$&$+$&$-$&$-$&$-$&$-$&$+$&$+$&$11$\\\hline $0{,}03$&$55$&$1{,}5$&$+$&$+$&$+$&$+$&$+$&$+$&$+$&$+$&$19$\\\hline $0{,}01$&$30$&$0{,}5$&$+$&$-$&$-$&$-$&$+$&$+$&$+$&$-$&$9$\\\hline $0{,}01$&$55$&$1{,}5$&$+$&$-$&$+$&$+$&$-$&$-$&$+$&$-$&$25$\\\hline $0{,}03$&$30$&$1{,}5$&$+$&$+$&$-$&$+$&$-$&$+$&$-$&$-$&$12$\\\hline $0{,}03$&$55$&$0{,}5$&$+$&$+$&$+$&$-$&$+$&$-$&$-$&$-$&$33$\\\hline\end{tabular}\end{center}
+
+Знаки «+» та «--» означають +1 та --1. Стовпці взаємодій є добутками стовпців відповідних факторів.
+
+\subsection{Розрахунок коефіцієнтів}
+\[b_j=\frac{1}{8}\sum_{i=1}^{8}x_{ij}\,y_i.\]
+
+\[\begin{aligned}b_{0}&=\tfrac{1}{8}(15+31+11+19+9+25+12+33)=19{,}375\\b_{1}&=\tfrac{1}{8}(-15-31+11+19-9-25+12+33)=-0{,}625\\b_{2}&=\tfrac{1}{8}(-15+31-11+19-9+25-12+33)=7{,}625\\b_{3}&=\tfrac{1}{8}(15-31-11+19-9+25+12-33)=-1{,}625\\b_{12}&=\tfrac{1}{8}(15-31-11+19+9-25-12+33)=-0{,}375\\b_{13}&=\tfrac{1}{8}(-15+31-11+19+9-25+12-33)=-1{,}625\\b_{23}&=\tfrac{1}{8}(-15-31+11+19+9+25-12-33)=-3{,}375\\b_{123}&=\tfrac{1}{8}(15+31+11+19-9-25-12-33)=-0{,}375\end{aligned}\]
+
+\subsection{Рівняння регресії}
+Підставляємо коефіцієнти:
+\[y=19{,}375-0{,}625x_1+7{,}625x_2-1{,}625x_3-0{,}375x_1x_2-1{,}625x_1x_3-3{,}375x_2x_3-0{,}375x_1x_2x_3.\]
+
+Перевірка для першого досліду ($x_1=-1,\;x_2=-1,\;x_3=1$):
+\[y=19{,}375+0{,}625-7{,}625-1{,}625-0{,}375+1{,}625+3{,}375-0{,}375=15.\]
+
+Значення збігається з результатом експерименту.
+
+\subsection{Висновки}
+\begin{itemize}
+\item найбільше на відгук впливає фактор $X_2$ ($b_2=7{,}625$): зі збільшенням $X_2$ від 30 до 55 відгук зростає в середньому на $2b_2=15{,}25$;
+\item вплив $X_3$ слабший та від’ємний: зі збільшенням $X_3$ відгук зменшується в середньому на 3,25;
+\item вплив $X_1$ найменший ($b_1=-0{,}625$);
+\item помітною є взаємодія факторів $X_2$ та $X_3$ ($b_{23}=-3{,}375$): за великого $X_3$ вплив $X_2$ слабшає.
+\end{itemize}
+
+Кількість коефіцієнтів дорівнює кількості дослідів, тому рівняння точно відтворює всі значення відгуку. Для перевірки значимості коефіцієнтів та адекватності потрібні повторні прогони в кожній точці.
+
+\end{document}
