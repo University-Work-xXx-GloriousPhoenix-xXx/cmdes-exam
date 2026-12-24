@@ -1,0 +1,326 @@
+% Збірка: xelatex ticket-10.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 10\par}
+
+\section{Об’єктно-орієнтований підхід до розробки алгоритму імітації}
+
+За об’єктно-орієнтованого підходу кожний елемент системи представляють об’єктом, який зберігає свій стан, момент своєї наступної події та методи, що змінюють цей стан. Модель складається зі списку таких об’єктів.
+
+\subsection{Класи програми}
+\begin{itemize}
+\item \code{Element} -- базовий клас з полями та методами, спільними для всіх елементів;
+\item \code{Create} -- надходження об’єктів у систему;
+\item \code{Process} -- обслуговування з чергою;
+\item \code{Model} -- список елементів і алгоритм імітації;
+\item \code{FunRand} -- генератори випадкових величин;
+\item \code{SimModel} -- створення та запуск моделі.
+\end{itemize}
+
+Класи \code{Create} і \code{Process} успадковують \code{Element}, а \code{Model} містить список елементів типу \code{Element}.
+
+\subsection{Базовий клас}
+Основні поля класу \code{Element}: поточний час \code{tcurr}, момент наступної події \code{tnext}, стан \code{state}, кількість оброблених об’єктів \code{quantity}, наступний елемент \code{nextElement}. Основні методи:
+\begin{itemize}
+\item \code{inAct()} -- вхід об’єкта в елемент;
+\item \code{outAct()} -- вихід об’єкта з елемента;
+\item \code{getDelay()} -- генерування часової затримки;
+\item \code{doStatistics(delta)} -- накопичення статистики за інтервал часу.
+\end{itemize}
+
+Похідні класи перевизначають методи \code{inAct()} та \code{outAct()}:
+
+\begin{lstlisting}
+class Create extends Element {
+    void outAct() {
+        super.outAct();
+        tnext = tcurr + getDelay();
+        nextElement.inAct();
+    }
+}
+
+class Process extends Element {
+    int queue, maxQueue, failure;
+    double meanQueue;
+
+    void inAct() {
+        if (state == 0) {
+            state = 1;
+            tnext = tcurr + getDelay();
+        } else if (queue < maxQueue) {
+            queue++;
+        } else {
+            failure++;
+        }
+    }
+
+    void outAct() {
+        super.outAct();
+        state = 0;
+        tnext = Double.MAX_VALUE;
+        if (queue > 0) {
+            queue--;
+            state = 1;
+            tnext = tcurr + getDelay();
+        }
+        if (nextElement != null)
+            nextElement.inAct();
+    }
+
+    void doStatistics(double delta) {
+        meanQueue += queue * delta;
+    }
+}
+\end{lstlisting}
+
+\subsection{Алгоритм імітації}
+Метод \code{simulate()} класу \code{Model} не залежить від того, які саме елементи є в моделі:
+\begin{enumerate}
+\item знайти найменше значення \code{tnext} серед усіх елементів;
+\item викликати \code{doStatistics()} для кожного елемента;
+\item просунути поточний час і передати його всім елементам;
+\item викликати \code{outAct()} для елементів, у яких \code{tnext} дорівнює поточному часу;
+\item повторювати, доки не вичерпано час моделювання.
+\end{enumerate}
+
+\subsection{Використання принципів ООП}
+\begin{itemize}
+\item інкапсуляція: стан елемента змінюють лише його методи;
+\item успадкування: спільні поля та методи описані один раз у класі \code{Element};
+\item поліморфізм: алгоритм викликає \code{outAct()} однаково для всіх елементів, а виконується метод відповідного класу.
+\end{itemize}
+
+Завдяки цьому модель легко розширювати: щоб додати новий вид елемента, достатньо створити новий клас, а алгоритм імітації не змінюється.
+
+\clearpage
+\section{Формалізм Петрі-об’єктної моделі}
+
+Недоліком мережі Петрі є велика кількість елементів у моделях складних систем. Петрі-об’єктний підхід поєднує стохастичні мережі Петрі з об’єктно-орієнтованим підходом: велику мережу складають з невеликих мереж окремих об’єктів.
+
+\subsection{Основні поняття}
+Петрі-об’єкт -- це об’єкт, що є нащадком класу Петрі-імітатор (\code{PetriSim}). Його функціонування описує стохастична мережа Петрі.
+
+Петрі-об’єктна модель -- це модель, отримана в результаті агрегування Петрі-об’єктів:
+\[Model=\bigcup_{N} O_N,\]
+де $O_N$ -- Петрі-об’єкти. Однотипні частини системи описують одним класом, а потім створюють потрібну кількість об’єктів з різними параметрами.
+
+\subsection{Мережа Петрі-об’єкта}
+Динаміку кожного об’єкта задає стохастична мережа Петрі з часовими затримками, конфліктними та багатоканальними переходами:
+\[N=(P,\,T,\,A,\,W,\,K,\,I,\,R),\]
+де $P$ -- позиції, $T$ -- переходи, $A$ -- дуги, $W$ -- кратності дуг, $K$ -- пріоритети та ймовірності запуску переходів, $I$ -- інформаційні дуги, $R$ -- часові затримки.
+
+\subsection{Зв’язки між Петрі-об’єктами}
+Об’єкти з’єднують двома способами:
+\begin{itemize}
+\item спільна позиція: одна позиція належить мережам кількох об’єктів, тому маркер, який поклав один об’єкт, доступний іншому;
+\item ініціалізація подій: перехід одного об’єкта під час виходу маркерів додає маркери в позицію іншого об’єкта.
+\end{itemize}
+
+Мережа всієї моделі є об’єднанням мереж її Петрі-об’єктів, тому модель також є стохастичною мережею Петрі. Отже, стан моделі описується станами її об’єктів, а правила запуску переходів не змінюються.
+
+\subsection{Програмна реалізація}
+У бібліотеці PetriObjModelPaint мережу описує клас \code{PetriNet}, об’єкт -- \code{PetriSim}, а модель -- \code{PetriObjModel}. Приклад моделі з генератора та СМО, з’єднаних спільною позицією:
+
+\begin{lstlisting}
+ArrayList<PetriSim> list = new ArrayList<>();
+list.add(new PetriSim(NetLibrary.CreateNetGenerator(2.0)));
+list.add(new PetriSim(
+        NetLibrary.CreateNetSMOwithoutQueue(1, 0.6, "First")));
+
+PetriObjModel model = new PetriObjModel(list);
+model.linkObjectsCombiningPlaces(0, 1, 1, 0);
+model.go(1000000);
+\end{lstlisting}
+
+\subsection{Алгоритм імітації}
+\begin{enumerate}
+\item сформувати список Петрі-об’єктів і виконати вхід маркерів у переходи всіх об’єктів (\code{input()});
+\item просунути час у момент найближчої події серед усіх об’єктів;
+\item якщо події кількох об’єктів збіглися, обрати один за пріоритетом або випадково;
+\item для обраного об’єкта виконати вихід маркерів (\code{output()});
+\item для всіх об’єктів виконати вхід маркерів (\code{input()});
+\item повторювати кроки 2--5 до завершення часу моделювання.
+\end{enumerate}
+
+\subsection{Переваги}
+\begin{itemize}
+\item однотипні елементи описують один раз, а потім тиражують;
+\item кожний об’єкт можна налагодити окремо;
+\item імітація швидша, ніж для однієї великої мережі, бо найближчу подію шукають серед об’єктів, а не серед усіх переходів;
+\item модель має математичний опис, тому її можна досліджувати й аналітично.
+\end{itemize}
+
+\clearpage
+\section{Алгоритм імітації обслуговування клієнтів у банку}
+
+\subsection{Формалізація}
+Представимо систему мережею масового обслуговування з трьох СМО: автокасир 1 (черга до 3), автокасир 2 (черга до 4) та два касири в банку зі спільною чергою до 7. Одиниця часу -- хвилина. Величини, задані середнім значенням, вважаємо експоненціально розподіленими.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\pic at (4.35,3) {queue};
+\node at (4.35,3.66) {$max=3$};
+\coordinate (a-in) at (4,3);
+\node[dev] (ad) at (5.800000000000001,3) {$A_1$};\draw (4.7,3)--(ad);\coordinate (a-out) at (6.25,3);\coordinate (a-b) at (5.800000000000001,2.25);
+\node at (5.800000000000001,2.25) {$t=exp(0{,}5)$};
+\pic at (4.35,0.6) {queue};
+\node at (4.35,1.26) {$max=4$};
+\coordinate (b-in) at (4,0.6);
+\node[dev] (bd) at (5.800000000000001,0.6) {$A_2$};\draw (4.7,0.6)--(bd);\coordinate (b-out) at (6.25,0.6);\coordinate (b-b) at (5.800000000000001,-0.15000000000000002);
+\node at (5.800000000000001,-0.15000000000000002) {$t=exp(0{,}5)$};
+\pic at (4.35,-2.4) {queue};
+\node at (3.9,-1.7399999999999998) {$max=7$};
+\coordinate (c-in) at (4,-2.4);
+\draw (4.7,-2.4)--(5.05,-2.4) (5.05,-1.825)--(5.05,-2.9749999999999996) (6.65,-1.825)--(6.65,-2.9749999999999996);\coordinate (c-out) at (6.65,-2.4);
+\node[dev] (c0) at (5.85,-1.825) {$K_1$};\draw (5.05,-1.825)--(c0)--(6.65,-1.825);
+\node[dev] (c1) at (5.85,-2.9749999999999996) {$K_2$};\draw (5.05,-2.9749999999999996)--(c1)--(6.65,-2.9749999999999996);
+\node at (5.85,-3.7249999999999996) {$t=unif(0{,}65;\,0{,}55)$};
+\draw[->] (-2.6,1.8)--node[above]{$t=exp(0{,}75)$}(.6,1.8);
+\draw(.6,3)--(.6,-2.2) (.55,-1.2) node[left]{місць немає};
+\draw[->] (.6,3)--node[above]{коротша черга}(a-in);
+\draw[->] (.6,.6)--(b-in);
+\draw[->] (.6,-2.2)--(4,-2.2);
+\draw[->] (-2.6,-2.6)--node[below,pos=.25]{$t=exp(0{,}5)$}(4,-2.6);
+\draw[->] (a-out)--(8.6,3);
+\draw[->] (b-out)--(8.6,.6);
+\draw[->] (c-out)--(8.6,-2.4);
+\draw[dashed,->] (3.4,-2.6)--(3.4,-3.9) node[below]{відмова};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа масового обслуговування відділення банку}\label{fig:m10}
+\end{figure}
+
+Клієнт на автомобілі обирає автокасира, до якого стоїть менше автомобілів, а за рівної кількості -- першого. Якщо місць в обох чергах немає, він іде до касирів у банку. Клієнт отримує відмову, якщо в банку немає вільного касира та місця в черзі.
+
+Події моделі: надходження клієнта на автомобілі, надходження іншого клієнта, завершення обслуговування в кожній СМО.
+
+\subsection{Алгоритм}
+Час просувається до найближчої події:
+\begin{enumerate}
+\item створити два елементи надходження та три СМО, задати маршрути та початковий стан;
+\item знайти найменший момент наступної події $t_{next}$ серед усіх елементів;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути поточний час: $t_{curr}=t_{next}$;
+\item виконати події, час яких настав, і змінити стан моделі;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$, після чого вивести результат.
+\end{enumerate}
+
+Ці кроки реалізовані в таких методах:
+\begin{itemize}
+\item конструювання моделі -- \code{main()};
+\item просування модельного часу -- \code{simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{inAct()} та \code{outAct()} класів \code{Create} і \code{Process};
+\item вибір автокасира або переходу в банк -- \code{goNext()} класу \code{CarCreate};
+\item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()}.
+\end{itemize}
+
+\Needspace*{8\baselineskip}
+\subsection{Код програми}
+\lstinputlisting{SimModel.java}
+
+Ймовірність піти не обслугованим дорівнює відношенню кількості відмов до кількості всіх клієнтів.
+
+У результаті імітації отримано:
+\begin{itemize}
+\item автокасир 1: завантаження 0,45, середня черга 0,09;
+\item автокасир 2: завантаження 0,22, середня черга 0,03;
+\item касири в банку: завантаження 0,65, середня черга 0,58;
+\item ймовірність піти не обслугованим -- близько 0,001.
+\end{itemize}
+
+\clearpage
+\section{Фрагмент мережі Петрі зі спільним ресурсом}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.35,0.00)--(3.41,0.00);
+\draw[->] (3.59,0.00)--(6.65,0.00);
+\draw[->] (0.35,-4.60)--(3.41,-4.60);
+\draw[->] (3.59,-4.60)--(6.65,-4.60);
+\draw[->] (3.61,-2.65)--(3.61,-4.10);
+\draw[->] (3.39,-4.10)--(3.39,-2.65);
+\draw[->,rounded corners=2pt] (3.36,-1.98)--(3.00,-1.20)--(3.41,-0.36);
+\node[fill=white,inner sep=1pt] at (3.21,-0.78) {4};
+\draw[->,rounded corners=2pt] (3.59,-0.36)--(4.00,-1.20)--(3.64,-1.98);
+\node[fill=white,inner sep=1pt] at (3.82,-1.59) {4};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Завдання\\1-го типу}}] at (0,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Виконані\\1-го типу}}] at (7,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]left:{Ресурс}}] at (3.5,-2.3) {4};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Завдання\\2-го типу}}] at (0,-4.6) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Виконані\\2-го типу}}] at (7,-4.6) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Виконання 1-го типу\\$t_1$}}] at (3.5,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Виконання 2-го типу\\$t_2$}}] at (3.5,-4.6) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Використання спільного ресурсу двома типами завдань}\label{fig:10}
+\end{figure}
+
+Весь ресурс поділено на 4 однакові частини по 25\%, тому в позиції «Ресурс» 4 маркери.
+\begin{itemize}
+\item завдання першого типу потребує всього ресурсу, тому кратність дуг між позицією «Ресурс» та переходом «Виконання 1-го типу» дорівнює 4;
+\item завдання другого типу потребує 25\% ресурсу, тому кратність дуг дорівнює 1.
+\end{itemize}
+
+Під час запуску перехід забирає маркери ресурсу, а після завершення виконання повертає їх. Час виконання завдань позначено $t_1$ та $t_2$.
+
+Отже, одночасно може виконуватися або одне завдання першого типу, або до чотирьох завдань другого типу. Поки виконується хоча б одне завдання другого типу, у позиції «Ресурс» менше 4 маркерів, і завдання першого типу очікує.
+
+Якщо завдання другого типу надходять часто, завдання першого типу може очікувати дуже довго. Щоб зменшити очікування, переходу «Виконання 1-го типу» надають вищий пріоритет.
+
+\end{document}

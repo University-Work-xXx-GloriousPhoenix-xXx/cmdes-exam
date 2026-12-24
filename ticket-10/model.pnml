@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Спільний ресурс</text></name>
+<page id="object0">
+<place id="Q1"><name><text>Завдання 1-го типу</text></name><graphics><position x="100" y="400"/></graphics></place>
+<place id="E1"><name><text>Виконані 1-го типу</text></name><graphics><position x="580" y="400"/></graphics></place>
+<place id="R"><name><text>Ресурс</text></name><initialMarking><text>4</text></initialMarking><graphics><position x="340" y="560"/></graphics></place>
+<place id="Q2"><name><text>Завдання 2-го типу</text></name><graphics><position x="100" y="720"/></graphics></place>
+<place id="E2"><name><text>Виконані 2-го типу</text></name><graphics><position x="580" y="720"/></graphics></place>
+<transition id="T1"><name><text>Виконання 1-го типу</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="340" y="400"/></graphics></transition>
+<transition id="T2"><name><text>Виконання 2-го типу</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="340" y="720"/></graphics></transition>
+<arc id="a1" source="Q1" target="T1"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="T1" target="E1"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="Q2" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a4" source="T2" target="E2"><inscription><text>1</text></inscription></arc>
+<arc id="a5" source="R" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="T2" target="R"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="R" target="T1"><inscription><text>4</text></inscription></arc>
+<arc id="a8" source="T1" target="R"><inscription><text>4</text></inscription></arc>
+</page>
+</net>
+</pnml>
