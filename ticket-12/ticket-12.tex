@@ -152,15 +152,7 @@ Simio -- об’єктно-орієнтоване середовище іміт�
 \subsection{Приклад: одноканальна СМО з обмеженою чергою}
 \begin{figure}[H]\centering
 \begin{adjustbox}{max width=\textwidth}
-\begin{tikzpicture}
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (a) at (0,0) {Source1\\(Source)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (b) at (4,0) {Server1\\(Server)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (c) at (8,0) {Sink1\\(Sink)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (d) at (4,-1.9) {Denied\\(Sink)};
-\draw[->] (a)--(b);
-\draw[->] (b)--(c);
-\draw[->] (a)|-(d);
-\end{tikzpicture}
+\includegraphics[width=.72\textwidth]{images/simio-model.png}
 \end{adjustbox}
 \caption{Модель одноканальної СМО в Simio}\label{fig:simiosmo}
 \end{figure}
