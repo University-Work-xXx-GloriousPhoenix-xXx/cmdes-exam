@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+<name><text>Банк</text></name>
+<page id="object0">
+<place id="G"><name><text>Клієнти</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
+<place id="I"><name><text>Вхід</text></name><graphics><position x="360" y="400"/></graphics></place>
+<place id="Q1"><name><text>Черга до оператора</text></name><graphics><position x="600" y="400"/></graphics></place>
+<place id="Q2"><name><text>Черга до касира</text></name><graphics><position x="860" y="400"/></graphics></place>
+<place id="E"><name><text>Обслужені</text></name><graphics><position x="1120" y="400"/></graphics></place>
+<place id="O"><name><text>Оператор вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="740" y="560"/></graphics></place>
+<place id="K"><name><text>Касир вільний</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="980" y="560"/></graphics></place>
+<place id="S"><name><text>Вільні місця в банку</text></name><initialMarking><text>11</text></initialMarking><graphics><position x="480" y="220"/></graphics></place>
+<place id="F"><name><text>Відклали візит</text></name><graphics><position x="600" y="600"/></graphics></place>
+<transition id="T1"><name><text>Надходження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>3.0</timeDelay><delayMeanValue>3.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="220" y="400"/></graphics></transition>
+<transition id="T2"><name><text>Вхід у банк</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><priority>1</priority></toolspecific><graphics><position x="480" y="400"/></graphics></transition>
+<transition id="T3"><name><text>Оператор</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>3.0</timeDelay><delayMeanValue>3.0</delayMeanValue><standardDeviation>2.0</standardDeviation><distribution>unif</distribution></toolspecific><graphics><position x="740" y="400"/></graphics></transition>
+<transition id="T4"><name><text>Касир</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>3.0</timeDelay><delayMeanValue>3.0</delayMeanValue><standardDeviation>1.0</standardDeviation><distribution>unif</distribution></toolspecific><graphics><position x="980" y="400"/></graphics></transition>
+<transition id="T5"><name><text>Відмова</text></name><graphics><position x="480" y="600"/></graphics></transition>
+<arc id="a1" source="G" target="T1"><inscription><text>1</text></inscription></arc>
+<arc id="a2" source="T1" target="G"><inscription><text>1</text></inscription></arc>
+<arc id="a3" source="T1" target="I"><inscription><text>1</text></inscription></arc>
+<arc id="a4" source="I" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a5" source="T2" target="Q1"><inscription><text>1</text></inscription></arc>
+<arc id="a6" source="Q1" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a7" source="T3" target="Q2"><inscription><text>1</text></inscription></arc>
+<arc id="a8" source="Q2" target="T4"><inscription><text>1</text></inscription></arc>
+<arc id="a9" source="T4" target="E"><inscription><text>1</text></inscription></arc>
+<arc id="a10" source="O" target="T3"><inscription><text>1</text></inscription></arc>
+<arc id="a11" source="T3" target="O"><inscription><text>1</text></inscription></arc>
+<arc id="a12" source="K" target="T4"><inscription><text>1</text></inscription></arc>
+<arc id="a13" source="T4" target="K"><inscription><text>1</text></inscription></arc>
+<arc id="a14" source="T5" target="F"><inscription><text>1</text></inscription></arc>
+<arc id="a15" source="S" target="T2"><inscription><text>1</text></inscription></arc>
+<arc id="a16" source="I" target="T5"><inscription><text>1</text></inscription></arc>
+<arc id="a17" source="T4" target="S"><inscription><text>1</text></inscription></arc>
+</page>
+</net>
+</pnml>
