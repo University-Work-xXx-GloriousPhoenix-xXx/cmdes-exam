@@ -7,25 +7,28 @@
 \IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{\setmonofont{Liberation Mono}}
 \usepackage{polyglossia}
 \setdefaultlanguage{ukrainian}
-\usepackage{setspace}
+\usepackage{setspace,needspace}
 \setstretch{1.43}
 \renewcommand{\arraystretch}{0.75}
 \usepackage{enumitem,titlesec,caption,float,listings,tikz}
 \usetikzlibrary{arrows.meta,calc}
 
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt}
-\setlist{nosep,leftmargin=10mm,topsep=0pt}
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
 \setlist[itemize]{label=--}
 \setlist[enumerate]{label=\arabic*)}
 \setcounter{secnumdepth}{1}
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
 \captionsetup{labelsep=endash,skip=6pt}
 \captionsetup[figure]{name=Рисунок}
 \emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
 \setlength{\intextsep}{8pt}
 \lstset{language=Java,basicstyle=\linespread{1}\ttfamily\footnotesize,columns=fullflexible,
   keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
@@ -45,7 +48,7 @@
 
 \begin{document}
 
-{\Large\bfseries Екзаменаційний білет № 7\par}
+\noindent{\Large\bfseries Екзаменаційний білет № 7\par}
 
 \section{Формалізм мереж масового обслуговування}
 
@@ -126,8 +129,10 @@ R_{\tx{сер}}=\frac{\sum_i R_i\,\Delta t_i}{T_{\tx{мод}}}.
 
 Перехід може запуститися, якщо в усіх його вхідних позиціях достатньо маркерів:
 \[ M_i\ge (a^-\cdot v)_i \quad \tx{для всіх } i. \]
+
 При запуску маркери видаляються з вхідних позицій і додаються у вихідні:
 \[ M'=M-a^-\cdot v+a^+\cdot v. \]
+
 Звідси отримуємо матричне рівняння станів базової мережі Петрі:
 \[ M'=M+a\cdot v, \]
 де $M$ -- початкове маркірування, $M'$ -- маркірування після запуску переходів. Рівняння справедливе і для послідовності запусків, бо вектори окремих запусків додаються: $v=v^{(1)}+v^{(2)}+\dots+v^{(n)}$.
@@ -153,6 +158,7 @@ a^-=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\\0&0&0&0\end{pmat
 a^+=\begin{pmatrix}1&0&0&0\\1&0&0&0\\0&0&1&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix},\quad
 a=\begin{pmatrix}0&0&0&0\\1&-1&0&0\\0&-1&1&0\\0&1&-1&0\\0&0&1&-1\\0&0&0&1\end{pmatrix}.
 \]
+
 Після запуску послідовності $T_1$ -- $T_2$ -- $T_1$ вектор запуску $v=(2,\,1,\,0,\,0)^T$, тому:
 \[
 M'=\begin{pmatrix}1\\0\\1\\0\\0\\0\end{pmatrix}+
@@ -212,6 +218,7 @@ M'=\begin{pmatrix}1\\0\\1\\0\\0\\0\end{pmatrix}+
 \item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()}.
 \end{itemize}
 
+\needspace{8\baselineskip}
 \subsection{Код програми}
 \lstinputlisting{SimModel.java}
 
