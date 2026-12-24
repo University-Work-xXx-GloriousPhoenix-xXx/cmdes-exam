@@ -4,7 +4,9 @@
 \usepackage{amsmath}
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
-\IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{\setmonofont{Liberation Mono}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
 \usepackage{polyglossia}
 \setdefaultlanguage{ukrainian}
 \usepackage{setspace,needspace}
@@ -45,6 +47,10 @@
   pics/queue/.style={code={
     \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
     \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
 
 \begin{document}
 
