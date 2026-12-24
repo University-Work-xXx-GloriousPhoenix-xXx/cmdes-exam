@@ -206,22 +206,7 @@
 
 \begin{figure}[H]\centering
 \begin{adjustbox}{max width=\textwidth}
-\begin{tikzpicture}
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (a) at (0,0) {Arrivals\\(Source)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (b) at (3.4,0) {K1\\(Server)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (c) at (6.8,0) {K2\\(Server)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (d) at (10.2,0) {K3\\(Server)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (e) at (13.8,0) {Served\\(Sink)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (f) at (3.4,-2.1) {Denied1\\(Sink)};
-\node[draw,rectangle,rounded corners,align=center,inner sep=4pt,font=\footnotesize] (g) at (10.2,-2.1) {Denied3\\(Sink)};
-\draw[->] (a)--(b);
-\draw[->] (b)--(c);
-\draw[->] (c)--(d);
-\draw[->] (d)--node[above,font=\footnotesize]{$0{,}95$}(e);
-\draw[->] (a)|-(f);
-\draw[->] (c)|-(g);
-\draw[->] (d.north)--(10.2,1.4)--node[above,font=\footnotesize]{$0{,}05$}(6.8,1.4)--(c.north);
-\end{tikzpicture}
+\includegraphics[width=\textwidth]{images/simio-model.png}
 \end{adjustbox}
 \caption{Модель системи в Simio}\label{fig:s20}
 \end{figure}
