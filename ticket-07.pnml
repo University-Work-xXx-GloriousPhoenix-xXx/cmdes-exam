@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+  <net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <name><text>Білет 7. Клієнт-серверне застосування</text></name>
+    <toolspecific tool="petri-illustrator" version="1">
+      <views>net objects</views>
+    </toolspecific>
+    <page id="object0">
+      <name><text>Відеокамери</text></name>
+      <toolspecific tool="PetriObjModel" version="2.8.1">
+        <petriObject contentVisible="true" index="0" name="Відеокамери" priority="0"/>
+      </toolspecific>
+      <place id="p0">
+        <name><text>Камери</text></name>
+        <initialMarking><text>200</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[100.0,200.0],&quot;objects&quot;:[100.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="100" y="200"/></graphics>
+      </place>
+      <referencePlace id="p6" ref="p1">
+        <name><text>Буфер зображень</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <referenceRole>fusion</referenceRole>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[560.0,200.0],&quot;objects&quot;:[380.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="380" y="200"/></graphics>
+      </referencePlace>
+      <transition id="t0">
+        <name><text>Надходження пакета</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>3600.0</timeDelay>
+          <delayMeanValue>3600.0</delayMeanValue>
+          <distribution>exp</distribution>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[240.0,200.0],&quot;objects&quot;:[240.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="240" y="200"/></graphics>
+      </transition>
+      <arc id="a0" source="p0" target="t0">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a1" source="t0" target="p0">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a9" source="t0" target="p6">
+        <inscription><text>6</text></inscription>
+      </arc>
+    </page>
+    <page id="object1">
+      <name><text>Сервер</text></name>
+      <toolspecific tool="PetriObjModel" version="2.8.1">
+        <petriObject contentVisible="true" index="1" name="Сервер" priority="0"/>
+      </toolspecific>
+      <place id="p1">
+        <name><text>Буфер зображень</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[380.0,200.0],&quot;objects&quot;:[540.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="540" y="200"/></graphics>
+      </place>
+      <place id="p2">
+        <name><text>Вільні канали</text></name>
+        <initialMarking><text>100</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[520.0,320.0],&quot;objects&quot;:[680.0,320.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="680" y="320"/></graphics>
+      </place>
+      <referencePlace id="p7" ref="p3">
+        <name><text>Результати</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <referenceRole>fusion</referenceRole>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[1020.0,200.0],&quot;objects&quot;:[820.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="820" y="200"/></graphics>
+      </referencePlace>
+      <transition id="t1">
+        <name><text>Обробка зображення</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>2.0</timeDelay>
+          <delayMeanValue>2.0</delayMeanValue>
+          <distribution>exp</distribution>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[520.0,200.0],&quot;objects&quot;:[680.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="680" y="200"/></graphics>
+      </transition>
+      <arc id="a2" source="p1" target="t1">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a3" source="p2" target="t1">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a4" source="t1" target="p2">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a10" source="t1" target="p7">
+        <inscription><text>1</text></inscription>
+      </arc>
+    </page>
+    <page id="object2">
+      <name><text>База даних</text></name>
+      <toolspecific tool="PetriObjModel" version="2.8.1">
+        <petriObject contentVisible="true" index="2" name="База даних" priority="0"/>
+      </toolspecific>
+      <place id="p3">
+        <name><text>Результати</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[660.0,200.0],&quot;objects&quot;:[980.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="820" y="460"/></graphics>
+      </place>
+      <place id="p4">
+        <name><text>БД вільна</text></name>
+        <initialMarking><text>1</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[800.0,320.0],&quot;objects&quot;:[1120.0,320.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="680" y="580"/></graphics>
+      </place>
+      <place id="p5">
+        <name><text>Збережено</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[940.0,200.0],&quot;objects&quot;:[1260.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="540" y="460"/></graphics>
+      </place>
+      <transition id="t2">
+        <name><text>Збереження в БД</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.01</timeDelay>
+          <delayMeanValue>0.01</delayMeanValue>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net&quot;:[800.0,200.0],&quot;objects&quot;:[1120.0,200.0]}</layouts>
+        </toolspecific>
+        <graphics><position x="680" y="460"/></graphics>
+      </transition>
+      <arc id="a5" source="p3" target="t2">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a6" source="p4" target="t2">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a7" source="t2" target="p4">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a8" source="t2" target="p5">
+        <inscription><text>1</text></inscription>
+      </arc>
+    </page>
+  </net>
+</pnml>
