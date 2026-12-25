@@ -136,56 +136,68 @@
 
 \begin{figure}[H]\centering
 \begin{adjustbox}{max width=\textwidth}
-\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
-\draw[->] (0.35,0.11)--(1.71,0.11);
-\draw[->] (1.71,-0.11)--(0.35,-0.11);
-\draw[->] (1.89,0.00)--(3.25,0.00);
-\draw[->] (3.95,0.00)--(5.71,0.00);
-\draw[->] (5.89,0.00)--(7.65,0.00);
-\draw[->] (8.35,0.00)--(10.11,0.00);
-\draw[->] (10.29,0.00)--(12.05,0.00);
-\draw[->] (12.75,0.00)--(14.51,0.00);
-\draw[->] (12.14,-1.76)--(10.29,-0.40);
-\draw[->] (14.51,-0.40)--(12.66,-1.76);
-\draw[->] (5.89,-0.40)--(7.75,-1.95);
-\draw[->] (8.33,-2.09)--(14.51,-0.40);
-\draw[->,dashed] (4.47,2.30)--(5.71,0.40);
-\node[fill=white,inner sep=1pt] at (5.09,1.35) {$M(L_1)$};
-\draw[->,dashed] (7.13,2.30)--(5.89,0.40);
-\node[fill=white,inner sep=1pt] at (6.51,1.35) {$M(L_1)$};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Генератор}}] at (0,0) {$\bullet$};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вхід}}] at (3.6,0) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Черга 1}}] at (8,0) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обслужені}}] at (12.4,0) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Каса 1\\вільна}}] at (12.4,-2) {$\bullet$};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$L_1$}}] at (8,-2.2) {$\bullet$};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$L_2$}}] at (4.3,2.6) {$\bullet$};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$L_3$}}] at (7.3,2.6) {$\bullet$};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження\\$t=exp(4)$}}] at (1.8,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{До каси 1\\$t=0$}}] at (5.8,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Каса 1\\$t=exp(7)$}}] at (10.2,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Вихід\\$t=0$}}] at (14.6,0) {};
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont,pl/.append style={minimum size=7mm},
+  every label/.style={align=center,inner sep=1pt,outer sep=1pt},ht/.style={tr,minimum width=10mm,minimum height=1.8mm}]
+\node[pl,label=below:Генератор] (g) at (0,0) {$\bullet$};
+\node[tr,label={above:Надходження\\$t=exp(4)$}] (arr) at (1.8,0) {};
+\draw[->] ([yshift=1.1mm]g.east)--([yshift=1.1mm]arr.west);
+\draw[->] ([yshift=-1.1mm]arr.west)--([yshift=-1.1mm]g.east);
+\foreach \i/\y/\m/\j/\k in {1/0/7/2/3,2/-5/5/1/3,3/-10/12/1/2}{
+  \node[pl] (in\i) at (3.6,\y) {};
+  \node[tr,label={above:До каси \i\\$c=1$}] (jo\i) at (5.4,\y) {};
+  \node[pl,label=above:Черга \i] (q\i) at (7.4,\y) {};
+  \node[tr,label={below:Каса \i\\$t=exp(\m)$}] (se\i) at (9.4,\y) {};
+  \node[pl,label=right:Каса \i\ вільна] (f\i) at (9.4,\y+1.55) {$\bullet$};
+  \node[pl,label=above:Обслужені \i] (s\i) at (11.5,\y) {};
+  \node[tr,label={above:Вихід \i\ ($D_\i=0$)\\$c=1$}] (oe\i) at (13.6,\y) {};
+  \node[tr,label={below:Вихід \i\ ($D_\i>0$)\\$c=2$}] (og\i) at (13.6,\y-1.9) {};
+  \node[pl,label=below:Різниця $D_\i$] (d\i) at (7.4,\y-1.9) {};
+  \node[shared,minimum size=7mm] (x\i) at (15.7,\y+.55) {$D_\j$};
+  \node[shared,minimum size=7mm] (z\i) at (15.7,\y-.4) {$D_\k$};
+  \node[pl,label=below:Пішли \i] (o\i) at (15.7,\y-1.9) {};
+  \draw[->] (in\i)--(jo\i); \draw[->] (jo\i)--(q\i); \draw[->] (jo\i)--(d\i);
+  \draw[->] (q\i)--(se\i); \draw[->] (se\i)--(s\i); \draw[<->] (f\i)--(se\i);
+  \draw[->] (s\i)--(oe\i); \draw[->] (s\i)--(og\i); \draw[->] (d\i)--(og\i);
+  \draw[->] (oe\i)--(x\i); \draw[->] (oe\i)--(z\i); \draw[->] (oe\i)--(o\i); \draw[->] (og\i)--(o\i);}
+\draw[->] (arr)--(in1);
+\node[above] at (in1.north) {Вхід 1}; \node[left] at (in2.west) {Вхід 2}; \node[left] at (in3.west) {Вхід 3};
+\foreach \i/\n/\y in {1/2/-1.9,2/3/-6.9}{
+  \node[ht,label={left:Перейти \i\\$c=2$}] (mv\i) at (3.6,\y) {};
+  \draw[->] (in\i)--(mv\i); \draw[->] (mv\i)--(in\n); \draw[->,dashed] (d\i)--(mv\i);}
+\foreach \i/\y in {1/-10.8,2/-11.8,3/-12.8} \node[shared,minimum size=7mm] (l\i) at (0,\y) {$D_\i$};
+\node[tr,label={above:Вирівнювання\\$c=3$}] (lv) at (1.8,-11.8) {};
+\node[pl,label=below:Вирівняно] (lo) at (3.6,-11.8) {};
+\foreach \i in {1,2,3} \draw[->] (l\i)--(lv);
+\draw[->] (lv)--(lo);
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Мережа Петрі супермаркету (показано касу 1)}\label{fig:22}
+\caption{Мережа Петрі супермаркету}\label{fig:22}
 \end{figure}
 
-Каси 2 та 3 мають таку саму структуру та з’єднані з тією самою позицією «Вхід». Відрізняється лише час обслуговування: $exp(5)$ для каси 2 та $exp(12)$ для каси 3.
+Кратності всіх дуг дорівнюють 1. Пунктиром показано інформаційні дуги, $c$ -- пріоритет переходу (якщо не вказаний, то 0). Переходи без зазначеного часу мають нульову затримку. Сірим позначено ті самі позиції $D_i$, повторені, щоб не перетинати дуги.
 
-Робота однієї каси:
+Робота каси $i$:
 \begin{itemize}
-\item перехід «До каси 1» переводить клієнта в чергу до каси та додає маркер у позицію $L_1$;
-\item перехід «Каса 1» обслуговує одного клієнта, бо в позиції «Каса 1 вільна» один маркер;
-\item перехід «Вихід» звільняє касу та забирає маркер з $L_1$.
+\item перехід «До каси $i$» додає клієнта в чергу та маркер у позицію $D_i$;
+\item перехід «Каса $i$» обслуговує одного клієнта, бо в позиції «Каса $i$ вільна» один маркер;
+\item перехід «Вихід $i$» прибирає клієнта та оновлює різниці.
 \end{itemize}
 
-Вибір найкоротшої черги. Позиція $L_i$ містить кількість клієнтів біля каси $i$ (у черзі та на обслуговуванні), збільшену на 1. До переходу «До каси 1» ведуть інформаційні дуги від $L_2$ та $L_3$ з кратністю $M(L_1)$. Тому він може запуститися тільки за умови
-\[M(L_2)\ge M(L_1)\quad\tx{та}\quad M(L_3)\ge M(L_1),\]
-тобто коли біля каси 1 клієнтів не більше, ніж біля інших. Для кас 2 та 3 умови аналогічні. Якщо найкоротших черг кілька, виникає конфлікт, і касу обирають випадково з однаковою ймовірністю. Початковий маркер у $L_i$ потрібний, щоб кратність дуги не дорівнювала нулю.
+Вибір найкоротшої черги. Нехай $L_i$ -- кількість клієнтів біля каси $i$ (у черзі та на обслуговуванні). Позиція $D_i$ показує, на скільки клієнтів біля каси $i$ більше, ніж біля найменш зайнятої каси:
+\[M(D_i)=L_i-\min(L_1,L_2,L_3).\]
+
+Клієнт перевіряє каси по черзі. Якщо $D_i>0$, біля каси $i$ черга не найкоротша, тому перехід «Перейти $i$» з вищим пріоритетом спрямовує його до наступної каси. Якщо $D_i=0$, він стає в чергу до каси $i$. Серед однаково коротких черг обирається каса з меншим номером. Для каси 3 перевірка не потрібна: якщо $D_1>0$ та $D_2>0$, то $D_3=0$.
+
+Різниці змінюються так:
+\begin{itemize}
+\item новий клієнт збільшує $D_i$ на 1. Якщо всі три різниці стали додатними, перехід «Вирівнювання» зменшує кожну на 1;
+\item якщо клієнт виходить з каси, де $D_i>0$, то $D_i$ зменшується на 1;
+\item якщо $D_i=0$, мінімум зменшується, тому на 1 збільшуються різниці двох інших кас.
+\end{itemize}
 
 Середня довжина черги до касира $i$ дорівнює середній кількості маркерів у позиції «Черга $i$».
 
-У результаті імітації середня черга до першого касира дорівнює 0,25, до другого -- 0,20, до третього -- 0,35 клієнта.
+У результаті імітації середня черга до першого касира дорівнює 0,35, до другого -- 0,17, до третього -- 0,18 клієнта.
 
 \clearpage
 \section{Алгоритм імітації розподіленого банку даних}
