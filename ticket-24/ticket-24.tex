@@ -199,7 +199,7 @@ double mean = sum / runs;
 \node[dev] (a1) at (4.25,1.325) {$K_2$};\draw (3.4499999999999997,1.325)--(a1)--(5.05,1.325);
 \node at (4.25,0.575) {$t_1$};
 \coordinate (b-in) at (2.4,-1.5);
-\node[dev] (bd) at (3.5,-1.5) {$K_1$};\draw (2.4,-1.5)--(bd);\coordinate (b-out) at (3.95,-1.5);\coordinate (b-b) at (3.5,-2.25);
+\node[dev] (bd) at (3.5,-1.5) {$K_1$};\coordinate (b-out) at (3.95,-1.5);\coordinate (b-b) at (3.5,-2.25);
 \node at (3.5,-2.25) {};
 \node at (3.5,-.8) {$t_2$};\pic at (7.55,0) {queue};
 \node at (7.1000000000000005,0.66) {$max=7$};
@@ -212,14 +212,14 @@ double mean = sum / runs;
 \draw[->] (-1,0)--node[above]{$t_0$}(1.2,0);
 \draw(1.2,1.9)--(1.2,-1.5);
 \draw[->] (1.2,1.9)--(a-in);
-\draw[->] (1.2,-1.5)--(b-in);
+\draw[->] (1.2,-1.5)--(bd);
 \draw (1.1,1.2) node[left]{$0{,}6$} (1.1,-.9) node[left]{$0{,}4$};
 \draw(a-out)-|(5.9,0);
 \draw(b-out)-|(5.9,0);
 \draw[->] (5.9,0)--(c-in);
 \draw[->] (c-out)--node[above,pos=.75]{$0{,}9$}(12.6,0);
-\draw[->] (10.6,0)--node[right,pos=.3]{$0{,}1$}(10.6,-3)-|(1.9,-1.7)--(2.4,-1.7);
-\draw[dashed,->] (2.4,-1.5)--(2.4,-2.3) node[below right,inner sep=1pt]{відмова};
+\draw[->] (10.6,0)--node[right,pos=.3]{$0{,}1$}(10.6,-3)-|(1.7,-1.5);
+\draw[dashed,->] (2.5,-1.5)--(2.5,-2.3) node[below]{відмова};
 \draw[dashed,->] (6.5,0)--(6.5,-1.6) node[below]{відмова};
 \end{tikzpicture}
 \end{adjustbox}
