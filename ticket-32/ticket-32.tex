@@ -1,0 +1,271 @@
+% Збірка: xelatex ticket-32.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 32\par}
+
+\section{Математичний опис Петрі-об’єктної моделі}
+
+Петрі-об’єктна модель складається з Петрі-об’єктів, динаміку кожного з яких описує стохастична мережа Петрі. Математичний опис доводить, що вся модель також є стохастичною мережею Петрі, а її стан можна обчислювати за станами об’єктів.
+
+\subsection{Мережа Петрі-об’єкта}
+\[\tilde N=(\tilde P_N,\,T_N,\,\tilde A_N,\,\tilde W_N,\,K_N,\,I_N,\,R_N),\]
+де $\tilde P_N$ -- позиції, $T_N$ -- переходи, $\tilde A_N$ -- дуги, $\tilde W_N$ -- кратності дуг, $K_N$ -- пріоритети та ймовірності запуску, $I_N$ -- інформаційні дуги, $R_N$ -- часові затримки. Множина $\tilde A_N$ містить також дуги, які з’єднують переходи об’єкта з позиціями інших об’єктів (ініціалізація подій).
+
+\subsection{Твердження 1: мережа моделі}
+Петрі-об’єктну модель описує стохастична мережа Петрі, яка є об’єднанням мереж її Петрі-об’єктів:
+\[ModelNet=\bigcup_{N}\tilde N,\]
+тобто $P=\bigcup_N\tilde P_N$, $T=\bigcup_N T_N$, $A=\bigcup_N\tilde A_N$ і так само для інших множин. Спільні позиції об’єктів входять в об’єднання один раз.
+
+\subsection{Твердження 2: вихід маркерів}
+Перетворення $D^{+}$ (вихід маркерів з переходів) мережі моделі еквівалентне перетворенням $D^{+}$ мереж її об’єктів:
+\[S^{+}(t_n)=D^{+}(S(t_{n-1}))=\begin{pmatrix}D^{+}(S_1(t_{n-1}))\\ \vdots\\ D^{+}(S_L(t_{n-1}))\end{pmatrix}.\]
+
+\subsection{Твердження 3: вхід маркерів}
+Перетворення $(D^{-})^m$ (вхід маркерів у переходи) мережі моделі еквівалентне перетворенням мереж об’єктів за умови, що конфлікти об’єктів за спільні позиції розв’язані.
+
+\subsection{Рівняння станів}
+З тверджень випливає, що стан моделі в кожний момент описується станами її об’єктів:
+\[t_n=\min_N\tau_N,\quad t_n\ge t_{n-1},\qquad S(t_n)=\begin{pmatrix}(D^{-})^m(D^{+}(S_1(t_{n-1})))\\ \vdots\\ (D^{-})^m(D^{+}(S_L(t_{n-1})))\end{pmatrix},\]
+де $\tau_N$ -- момент найближчої події об’єкта $N$, $L$ -- кількість об’єктів, $S_N=(M_N,E_N)$ -- стан об’єкта: маркірування та моменти виходу маркерів з переходів. Початковий стан $S(t_1)$ отримують перетворенням $(D^{-})^m$ стану $S(t_0)$.
+
+На цих рівняннях ґрунтується алгоритм імітації: найближчу подію шукають серед об’єктів, а перетворення виконують для кожного об’єкта окремо.
+
+\subsection{Матричні рівняння}
+Для кожного Петрі-об’єкта:
+\[\begin{cases}\mu_N(t_n)=\mu_N(t_0)+a_N\cdot\gamma_N(t_n),\\ \eta_N(t_n)=v_N(t_0)-v_N(t_n)+\gamma_N(t_n),\end{cases}\]
+де $\mu_N=M_N+a_N^{+}\cdot v_N$ -- розширене маркірування, $a_N=a_N^{+}-a_N^{-}$ -- матриця інцидентності, $v_N$ -- кількість активних каналів переходів, $\gamma_N$ та $\eta_N$ -- кількість входів у переходи та виходів з них. Рівняння всієї моделі мають такий самий вигляд, а їх матриці та вектори складаються з матриць і векторів об’єктів.
+
+\subsection{Властивості}
+\begin{itemize}
+\item мережа моделі обмежена, якщо обмежені мережі всіх її Петрі-об’єктів;
+\item мережа моделі активна, якщо в будь-який момент часу активна мережа хоча б одного Петрі-об’єкта.
+\end{itemize}
+
+\clearpage
+\section{Верифікація алгоритму імітації}
+
+Верифікація алгоритму імітації -- це перевірка його відповідності задуму моделювання, тобто формальній моделі системи. Її виконують після програмної реалізації і до проведення експериментів.
+
+Верифікацію слід відрізняти від перевірки адекватності. Верифікація показує, чи правильно працює програма відносно формальної моделі, а адекватність -- чи відповідають результати моделі даним реальної системи.
+
+\subsection{Основний спосіб}
+Змінюють значення вхідної змінної та спостерігають, як змінюються вихідні. Якщо реакція моделі відповідає логіці системи, алгоритм вважають правильним. Для одноканальної СМО очікують таке:
+\begin{itemize}
+\item збільшення інтервалу між надходженнями зменшує чергу, завантаження та ймовірність відмови;
+\item збільшення часу обслуговування збільшує чергу та завантаження;
+\item збільшення обмеження черги зменшує ймовірність відмови, але збільшує середню чергу.
+\end{itemize}
+
+Результати записують у таблицю, у кожному рядку якої змінено одну вхідну змінну:
+
+\begin{center}\setstretch{1}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|c|c|}\hline
+$t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня черга & Завантаження & Ймовірність відмови\\\hline
+2 & 1 & 5 & 0,45 & 0,50 & 0,008\\\hline
+1 & 1 & 5 & 2,14 & 0,86 & 0,143\\\hline
+2 & 2 & 5 & 2,14 & 0,86 & 0,143\\\hline
+1 & 1 & 1 & 0,33 & 0,67 & 0,333\\\hline
+\end{tabular}\end{center}
+
+Дані таблиці отримані для експоненціальних затримок. Якщо надходження частіше або обслуговування довше, черга, завантаження та ймовірність відмови зростають. Менша черга збільшує кількість відмов. Отже, модель реагує правильно.
+
+\subsection{Додаткові способи}
+\begin{itemize}
+\item перегляд протоколу подій: на кожному кроці виводять час, подію та стан моделі й перевіряють правильність переходів;
+\item перевірка балансу: кількість об’єктів, що надійшли, дорівнює сумі обслугованих, тих, що отримали відмову, та тих, що залишилися в системі;
+\item граничні випадки: наприклад, за дуже великого інтервалу надходження черга має бути нульовою;
+\item детерміновані затримки: результат можна порахувати вручну;
+\item порівняння з аналітичним розрахунком, якщо він можливий;
+\item перевірка окремих частин: спочатку тестують один елемент, потім усю мережу.
+\end{itemize}
+
+\subsection{Порядок верифікації}
+\begin{enumerate}
+\item обрати вхідні змінні та діапазон їх значень;
+\item для кожного набору виконати прогін достатньої тривалості або кілька прогонів;
+\item занести результати в таблицю;
+\item порівняти зміни вихідних змінних з очікуваними;
+\item якщо є розбіжності, знайти помилку за протоколом подій, виправити її та повторити перевірку.
+\end{enumerate}
+
+\clearpage
+\section{Стохастична мережа Петрі трьох СМО}
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
+\draw[->] (0.35,0.11)--(1.61,0.11);
+\draw[->] (1.61,-0.11)--(0.35,-0.11);
+\draw[->] (1.79,0.00)--(3.05,0.00);
+\draw[->] (3.75,0.00)--(5.01,0.00);
+\draw[->] (5.10,-2.05)--(5.10,-0.50);
+\draw[->] (5.19,0.00)--(6.45,0.00);
+\draw[->] (7.15,0.00)--(8.51,0.00);
+\draw[->] (8.69,0.00)--(10.05,0.00);
+\draw[->] (8.51,-0.40)--(5.39,-2.20);
+\draw[->] (10.16,-1.65)--(8.69,-0.40);
+\draw[->] (10.75,0.00)--(12.11,0.00);
+\draw[->] (12.11,-0.40)--(10.64,-1.65);
+\draw[->] (12.20,-2.05)--(12.20,-0.50);
+\draw[->] (12.29,0.00)--(13.65,0.00);
+\draw[->] (14.00,-0.35)--(14.00,-1.90);
+\draw[->] (14.00,-2.90)--(14.00,-4.45);
+\draw[->] (13.91,-2.40)--(12.55,-2.40);
+\draw[->] (13.65,-4.80)--(12.09,-4.80);
+\draw[->] (9.80,-6.49)--(11.84,-5.12);
+\draw[->] (11.98,-5.28)--(9.94,-6.66);
+\draw[->] (11.91,-4.80)--(9.95,-4.80);
+\draw[->] (13.83,-5.11)--(12.09,-8.00);
+\draw[->] (11.91,-8.40)--(9.95,-8.40);
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Генератор}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга 1}}] at (3.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Оброблені\\в СМО 1}}] at (6.8,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга 2}}] at (10.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{У каналі 2}}] at (14,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали 1}}] at (5.1,-2.4) {3};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Місця в\\черзі 2}}] at (10.4,-1.9) {5};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канал 2}}] at (12.2,-2.4) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вхід у\\СМО 3}}] at (14,-4.8) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обслужені}}] at (9.6,-4.8) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали 3}}] at (9.6,-6.8) {2};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмови}}] at (9.6,-8.4) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження\\$t_0$}}] at (1.7,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обробка 1\\$t_1$}}] at (5.1,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Стати в\\чергу 2\\$t=0$}}] at (8.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Зайняти\\канал 2\\$t=0$}}] at (12.2,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Обробка 2\\$t_2$}}] at (14,-2.4) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обробка 3\\$t_3$, $c=1$}}] at (12.0,-4.8) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмова\\$t=0$}}] at (12.0,-8.4) {};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Стохастична мережа Петрі трьох послідовних СМО}\label{fig:32}
+\end{figure}
+
+Кожна СМО складається з переходу обробки, позиції черги та позиції каналів. Часові затримки в умові не задані, тому позначені символами: $t_0$ -- інтервал надходження, $t_1$, $t_2$, $t_3$ -- час обслуговування в СМО 1, СМО 2 та СМО 3.
+\begin{itemize}
+\item СМО 1: 3 маркери в позиції «Канали 1» задають три канали, черга необмежена;
+\item СМО 2: 1 маркер у позиції «Канал 2» та 5 маркерів у позиції «Місця в черзі 2»;
+\item СМО 3: 2 маркери в позиції «Канали 3» задають два канали, черги немає.
+\end{itemize}
+
+Блокування СМО 1. Після обробки об’єкт переходить у позицію «Оброблені в СМО 1», але канал СМО 1 ще не звільняється. Маркер у «Канали 1» повертає тільки перехід «Стати в чергу 2», для запуску якого потрібне вільне місце в черзі СМО 2. Місце з’являється, коли звільняється канал СМО 2 і наступний об’єкт переходить з черги в канал.
+
+Відмова в СМО 3. Переходи «Обробка 3» та «Відмова» конфліктують за об’єкт у позиції «Вхід у СМО 3». «Обробка 3» має вищий пріоритет ($c=1$), тому відмова відбувається тільки тоді, коли обидва канали зайняті.
+
+За мережею можна визначити середні довжини черг (середня кількість маркерів у позиціях «Черга 1» та «Черга 2»), завантаження каналів та ймовірність відмови -- відношення кількості відмов до кількості об’єктів, що надійшли до СМО 3.
+
+\clearpage
+\section{Алгоритм імітації обслуговування клієнтів у банку}
+
+\subsection{Формалізація}
+Представимо банк мережею масового обслуговування з двох СМО: оператор (один канал) та касири (два канали зі спільною чергою). Одиниця часу -- хвилина. Рівномірний розподіл в інтервалі від 1 до 3 записуємо як $unif(2;\,1)$, від 2 до 6 -- як $unif(4;\,2)$.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\pic at (2.5500000000000003,0) {queue};
+\coordinate (a-in) at (2.2,0);
+\node[dev] (ad) at (4.0,0) {$O$};\draw (2.9000000000000004,0)--(ad);\coordinate (a-out) at (4.45,0);\coordinate (a-b) at (4.0,-0.75);
+\node at (4.0,-0.75) {$t=unif(2;\,1)$};
+\pic at (6.55,0) {queue};
+\coordinate (b-in) at (6.2,0);
+\draw (6.9,0)--(7.25,0) (7.25,0.575)--(7.25,-0.575) (8.85,0.575)--(8.85,-0.575);\coordinate (b-out) at (8.85,0);
+\node[dev] (b0) at (8.05,0.575) {$K_1$};\draw (7.25,0.575)--(b0)--(8.85,0.575);
+\node[dev] (b1) at (8.05,-0.575) {$K_2$};\draw (7.25,-0.575)--(b1)--(8.85,-0.575);
+\node at (8.05,-1.325) {$t=unif(4;\,2)$};
+\draw[->] (-1.4,0)--node[above]{$t=exp(3)$}(a-in);
+\draw[->] (a-out)--(b-in);
+\draw[->] (b-out)--node[above,pos=.75]{$0{,}8$}(11.8,0);
+\draw[->] (9.6,0)--node[right,pos=.35]{$0{,}2$}(9.6,-2.4)-|(1.7,-.2)--(2.2,-.2);
+\draw[dashed,->] (.6,0)--(.6,-1.2) node[below,align=center]{відмова,\\якщо $N>15$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа масового обслуговування відділення банку}\label{fig:m32}
+\end{figure}
+
+Тут $N$ -- кількість клієнтів у банку. Якщо в момент надходження $N>15$, клієнт відмовляється від обслуговування. Клієнт, що повернувся до оператора, залишається в банку, тому $N$ зменшується, тільки коли клієнт залишає банк.
+
+Стан моделі визначають кількість клієнтів у банку, довжини черг та стан каналів. Події: надходження клієнта, завершення обслуговування в оператора, завершення обслуговування в касира.
+
+\subsection{Алгоритм}
+Час просувається до найближчої події:
+\begin{enumerate}
+\item створити елемент надходження, оператора та касирів, задати маршрути та початковий стан;
+\item знайти найменший момент наступної події $t_{next}$ серед усіх елементів;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути поточний час: $t_{curr}=t_{next}$;
+\item виконати події, час яких настав, і змінити стан моделі;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$, після чого вивести результат.
+\end{enumerate}
+
+Ці кроки реалізовані в таких методах:
+\begin{itemize}
+\item конструювання моделі -- \code{main()};
+\item просування модельного часу -- \code{simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{inAct()} та \code{outAct()} класів \code{Create} і \code{Process};
+\item перевірка кількості клієнтів у банку -- \code{goNext()} класу \code{Entrance};
+\item повернення до оператора або вихід -- \code{goNext()} класу \code{Cashiers};
+\item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()}.
+\end{itemize}
+
+\Needspace*{8\baselineskip}
+\subsection{Код програми}
+\lstinputlisting{SimModel.java}
+
+У результаті імітації середня довжина черги перед оператором становить близько 2,1 клієнта, а перед касирами -- близько 0,7 клієнта.
+
+\end{document}
