@@ -93,14 +93,14 @@ T-інваріант (інваріант функціонування) -- це �
 \begin{figure}[H]\centering
 \begin{adjustbox}{max width=\textwidth}
 \begin{tikzpicture}[font=\small\linespread{1}\selectfont]
-\draw[->] (0.32,0.14)--(2.41,0.77);
-\draw[->] (2.59,0.77)--(4.68,0.14);
-\draw[->] (4.68,-0.14)--(2.59,-0.77);
-\draw[->] (2.41,-0.77)--(0.32,-0.14);
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]left:{$P_1$}}] at (0,0) {2};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{$P_2$}}] at (5,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_1$}}] at (2.5,1.1) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$T_2$}}] at (2.5,-1.1) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]left:{$P_1$}}] (p1) at (0,0) {2};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{$P_2$}}] (p2) at (5,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{$T_1$}}] (t1) at (2.5,1.1) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{$T_2$}}] (t2) at (2.5,-1.1) {};
+\draw[->] (p1)--(t1.west);
+\draw[->] (t1.east)--(p2);
+\draw[->] (p2)--(t2.east);
+\draw[->] (t2.west)--(p1);
 \end{tikzpicture}
 \end{adjustbox}
 \caption{Мережа Петрі для дослідження інваріантів}\label{fig:inv}
