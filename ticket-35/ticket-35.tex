@@ -1,0 +1,355 @@
+% Збірка: xelatex ticket-35.tex (двічі)
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=25mm,right=20mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}\newfontfamily\cyrillicfonttt{Courier New}}
+  {\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt{Liberation Mono}}
+\usepackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\usepackage{setspace,needspace,adjustbox}
+\setstretch{1.43}
+\renewcommand{\arraystretch}{0.75}
+\usepackage{enumitem,titlesec,caption,float,listings,tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlist{nosep,labelindent=\parindent,leftmargin=*}
+\setlist[itemize]{label=--}
+\setlist[enumerate]{label=\arabic*)}
+\setcounter{secnumdepth}{1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing{\section}{0pt}{12pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{labelsep=endash,skip=6pt}
+\captionsetup[figure]{name=Рисунок}
+\emergencystretch=3em
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setlength{\intextsep}{8pt}
+\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
+  literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\tx}[1]{\text{#1}}
+
+\tikzset{
+  >={Stealth[length=2.4mm]}, line width=0.8pt, font=\small\linespread{1}\selectfont,
+  dev/.style={circle,draw,minimum size=9mm,inner sep=0pt},
+  pl/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+  shared/.style={pl,fill=black!20},
+  tr/.style={fill=black,minimum width=1.8mm,minimum height=10mm,inner sep=0pt},
+  pics/queue/.style={code={
+    \draw (-.35,-.4)--(.35,-.4)--(.35,.4)--(-.35,.4);
+    \foreach \x in {-.12,.04,.2} \draw (\x,-.4)--(\x,.4);}}}
+
+\makeatletter
+\@beginparpenalty=10000
+\renewcommand{\@oddfoot}{\hfil\normalfont\rmfamily\normalsize\thepage\hfil}
+\makeatother
+
+\begin{document}
+
+\noindent{\Large\bfseries Екзаменаційний білет № 35\par}
+
+\section{Паралельний алгоритм імітації Петрі-об’єктної моделі}
+
+У паралельному алгоритмі кожний Петрі-об’єкт виконує імітацію в окремому потоці та у власному локальному часі. Спільна змінна часу не використовується, бо постійна синхронізація за нею робить паралельний алгоритм повільнішим за послідовний.
+
+\subsection{Основні поняття}
+\begin{itemize}
+\item вихідний перехід -- перехід об’єкта, з якого маркери потрапляють у позицію іншого об’єкта;
+\item вхідна позиція -- позиція об’єкта, у яку надходять маркери з іншого об’єкта;
+\item якщо об’єкт A передає маркери об’єкту B, то B є next-об’єктом для A, а A -- previous-об’єктом для B;
+\item зовнішня подія -- надходження маркерів з previous-об’єкта;
+\item безпечний інтервал -- проміжок між двома послідовними зовнішніми подіями. У його межах об’єкт може виконувати свої внутрішні події, не чекаючи на інші об’єкти.
+\end{itemize}
+
+\subsection{Буфер зовнішніх подій}
+Кожний об’єкт, що має previous-об’єкт, зберігає в буфері моменти зовнішніх подій, які ще не опрацьовані. Порожній буфер означає, що момент наступної зовнішньої події невідомий, тому об’єкт очікує. Значення «нескінченність» у буфері означає, що previous-об’єкт завершив роботу.
+
+\subsection{Правила функціонування}
+\begin{enumerate}
+\item кожний об’єкт виконує імітацію в окремому потоці в локальному часі;
+\item коли з вихідного переходу мають вийти маркери, об’єкт не змінює позицію next-об’єкта, а записує поточний момент часу в його буфер;
+\item об’єкт визначає межу безпечного інтервалу: момент першої події в буфері або час моделювання, якщо previous-об’єкта немає;
+\item доки момент найближчої внутрішньої події менший за межу, об’єкт просуває локальний час і виконує внутрішні події;
+\item коли внутрішні події до межі вичерпано, об’єкт просуває час на межу, додає маркери у вхідну позицію та видаляє подію з буфера;
+\item якщо буфер порожній, об’єкт очікує нової зовнішньої події;
+\item якщо буфер next-об’єкта досяг заданого ліміту, об’єкт призупиняє роботу, доки буфер не звільниться;
+\item після завершення часу моделювання об’єкт записує в буфер next-об’єкта «нескінченність» і завершує потік.
+\end{enumerate}
+
+\subsection{Програмна реалізація}
+Метод \code{run()} потоку Петрі-об’єкта:
+
+\begin{lstlisting}
+public void run() {
+    while (getTimeLocal() < getTimeMod()) {
+        double limitTime = getTimeMod();
+        if (previousObj != null) {
+            lock.lock();
+            try {
+                while (timeExternalInput.isEmpty())
+                    cond.await();
+                limitTime = Math.min(getFirstTimeExternalInput(),
+                                     getTimeMod());
+            } catch (InterruptedException ex) {
+                return;
+            } finally {
+                lock.unlock();
+            }
+        }
+        if (getTimeLocal() < limitTime)
+            goUntil(limitTime);
+        else
+            return;
+    }
+}
+\end{lstlisting}
+
+Метод \code{goUntil(limitTime)} виконує імітацію об’єкта до межі безпечного інтервалу та опрацьовує зовнішню подію. Синхронізація потоків реалізована локером та умовою очікування. Модель запускають так:
+
+\begin{lstlisting}
+List<Thread> threads = new ArrayList<>();
+for (PetriSim obj : model.getListObj()) {
+    Thread t = new Thread(obj);
+    threads.add(t);
+    t.start();
+}
+for (Thread t : threads)
+    t.join();
+\end{lstlisting}
+
+\subsection{Кілька зв’язаних об’єктів}
+Якщо об’єкт має кілька previous-об’єктів, для кожного з них створюють окремий буфер. Об’єкт продовжує роботу, коли всі буфери не порожні, а межею є найменший момент. Якщо об’єкти утворюють цикл, потрібно відстежувати взаємне очікування, щоб не виникло блокування.
+
+\subsection{Ефективність}
+Для малих моделей виграшу немає через накладні витрати на потоки, а для складних паралельний алгоритм працює в кілька разів швидше за послідовний.
+
+\clearpage
+\section{Генератори випадкових чисел}
+
+В імітаційних моделях випадкові величини описують інтервали надходження, тривалість обслуговування та вибір маршруту. Від якості генераторів залежить точність результатів. Основою є генератор чисел, рівномірно розподілених в інтервалі (0; 1), з яких отримують величини з іншими законами розподілу.
+
+\subsection{Способи генерування}
+\begin{itemize}
+\item таблиця випадкових чисел: займає багато пам’яті та повільна;
+\item фізичний пристрій (джерело шуму): послідовність неможливо повторити;
+\item рекурсивні формули: наступне число обчислюють за попереднім. Цей спосіб швидкий, не потребує пам’яті та дозволяє відтворити послідовність, тому використовується найчастіше.
+\end{itemize}
+
+\subsection{Вимоги до генератора}
+\begin{itemize}
+\item числа рівномірно розподілені та незалежні;
+\item великий період, тобто кількість чисел до повторення послідовності;
+\item можливість відтворити послідовність;
+\item швидкодія та малий обсяг пам’яті.
+\end{itemize}
+
+\subsection{Конгруентний метод}
+\[z_{i+1}=(a z_i+b)\bmod c,\qquad \xi_{i+1}=\frac{z_{i+1}}{c},\]
+де $a$, $b$, $c$ -- параметри генератора, $z_0$ -- початкове значення. Число $\xi$ належить інтервалу (0; 1). Параметри обирають так, щоб період був найбільшим, наприклад $a=5^{13}$, $b=0$, $c=2^{31}$.
+
+Приклад: для $z_{i+1}=5z_i \bmod 16$ та $z_0=9$ отримуємо послідовність 9, 13, 1, 5, 9, …, тобто період дорівнює 4.
+
+\subsection{Метод оберненої функції}
+Щоб отримати величину із законом розподілу $F(x)$, генерують $\xi$ та розв’язують рівняння $F(x)=\xi$, тобто $x=F^{-1}(\xi)$.
+
+Експоненціальний закон із середнім $t_{\text{сер}}$:
+\[F(x)=1-e^{-x/t_{\text{сер}}}\;\Rightarrow\;x=-t_{\text{сер}}\ln(1-\xi).\]
+
+Оскільки $1-\xi$ також рівномірно розподілена, використовують $x=-t_{\text{сер}}\ln\xi$.
+
+Рівномірний закон в інтервалі $(a;b)$: $x=a+(b-a)\,\xi$.
+
+\subsection{Нормальний закон}
+За центральною граничною теоремою сума 12 рівномірних чисел мінус 6 має приблизно нормальний розподіл із середнім 0 та дисперсією 1, тому:
+\[x=m+\sigma\Bigl(\sum_{i=1}^{12}\xi_i-6\Bigr).\]
+
+\subsection{Табличний метод для емпіричного закону}
+Закон задають точками $(x_i;\,a_i)$, де $a_i=F(x_i)$. Знаходять інтервал, для якого $a_{i-1}<\xi\le a_i$, та виконують лінійну інтерполяцію:
+\[x=x_{i-1}+\frac{x_i-x_{i-1}}{a_i-a_{i-1}}\,(\xi-a_{i-1}).\]
+
+Програмна реалізація генераторів:
+
+\begin{lstlisting}
+static double exp(double mean) {
+    return -mean * Math.log(1 - Math.random());
+}
+
+static double unif(double min, double max) {
+    return min + (max - min) * Math.random();
+}
+
+static double norm(double mean, double dev) {
+    double s = 0;
+    for (int i = 0; i < 12; i++)
+        s += Math.random();
+    return mean + dev * (s - 6);
+}
+\end{lstlisting}
+
+\subsection{Перевірка генераторів}
+\begin{itemize}
+\item на рівномірність: інтервал (0; 1) ділять на рівні частини, підраховують кількість влучень $n_i$ та порівнюють з очікуваною $n\,p_i$ за критерієм
+\[\chi^2=\sum_{i=1}^{k}\frac{(n_i-n p_i)^2}{n p_i}.\]
+Якщо $\chi^2<\chi^2_{\text{кр}}$ для рівня значимості 0,05, закон розподілу підтверджено;
+\item на випадковість: перевіряють довжини зростаючих серій чисел;
+\item на кореляцію: коефіцієнт кореляції між послідовностями, зсунутими одна відносно одної, має бути близьким до нуля.
+\end{itemize}
+
+\clearpage
+\section{Алгоритм імітації інформаційної системи}
+
+\subsection{Формалізація}
+Одиниця часу -- секунда. Інтервал між запитами в середньому дорівнює $1/20=0{,}05$ с, тому надходження $exp(0{,}05)$. Час обробки, заданий інтервалом, має рівномірний розподіл $unif(d;\,s)$ в інтервалі $d\pm s$.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}
+\pic at (1.9500000000000002,1.8) {queue};
+\coordinate (a-in) at (1.6,1.8);
+\draw (2.3,1.8)--(2.65,1.8) (2.65,2.375)--(2.65,1.225) (4.25,2.375)--(4.25,1.225);\coordinate (a-out) at (4.25,1.8);
+\node[dev] (a0) at (3.4499999999999997,2.375) {$C_1$};\draw (2.65,2.375)--(a0)--(4.25,2.375);
+\node[dev] (a1) at (3.4499999999999997,1.225) {$C_2$};\draw (2.65,1.225)--(a1)--(4.25,1.225);
+\node at (3.4499999999999997,0.4750000000000001) {$t=unif(1{,}5;\,0{,}5)$};
+\pic at (6.35,0) {queue};
+\coordinate (b-in) at (6,0);
+\draw (6.7,0)--(7.05,0) (7.05,0.575)--(7.05,-0.575) (8.65,0.575)--(8.65,-0.575);\coordinate (b-out) at (8.65,0);
+\node[dev] (b0) at (7.85,0.575) {$C_3$};\draw (7.05,0.575)--(b0)--(8.65,0.575);
+\node[dev] (b1) at (7.85,-0.575) {$C_4$};\draw (7.05,-0.575)--(b1)--(8.65,-0.575);
+\node at (7.85,-1.325) {$t=unif(165;\,135)$};
+\pic at (11.75,2) {queue};
+\coordinate (c-in) at (11.4,2);
+\node[dev] (cd) at (13.2,2) {БД};\draw (12.1,2)--(cd);\coordinate (c-out) at (13.65,2);\coordinate (c-b) at (13.2,1.25);
+\node at (13.2,1.25) {$t=10$};
+\draw[->] (-2.2,0)--node[above]{$t=exp(0{,}05)$}(.6,0);
+\draw[->] (.6,0)|-node[above,pos=.75]{$0{,}2$}(a-in);
+\draw[->] (.6,0)--node[below]{$0{,}8$}(b-in);
+\draw(a-out)-|(5.2,0);
+\draw(b-out)--(9.7,0);
+\draw[->] (9.7,0)|-node[above,pos=.75]{$0{,}8$}(c-in);
+\draw[->] (c-out)--(14.4,2);
+\draw[->] (9.7,0)--node[above]{$0{,}1$ (неуспішно)}(14.4,0);
+\draw[->] (9.7,0)|-node[above,pos=.75]{$0{,}1$ (помилка даних)}(14.4,-1.4);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Мережа масового обслуговування інформаційної системи}\label{fig:m35}
+\end{figure}
+
+Мережа складається з трьох СМО з необмеженими чергами: попередня обробка (2 сервери, від 1 до 2 с), основна обробка (2 сервери, від 30 до 300 с) та база даних (один канал, 10 с). Запити з помилкою в даних та неуспішні запити залишають систему одразу після основної обробки.
+
+Події моделі: надходження запиту та завершення обслуговування в кожній СМО. Середній час обробки запиту дорівнює сумарному часу перебування запитів у чергах та на обслуговуванні, поділеному на кількість запитів, що надійшли.
+
+\subsection{Алгоритм}
+Час просувається до найближчої події:
+\begin{enumerate}
+\item створити елемент надходження та три СМО, задати маршрути та початковий стан;
+\item знайти найменший момент наступної події $t_{next}$ серед усіх елементів;
+\item зібрати статистику за інтервал $t_{next}-t_{curr}$;
+\item просунути поточний час: $t_{curr}=t_{next}$;
+\item виконати події, час яких настав, і змінити стан моделі;
+\item повторювати кроки 2--5, доки $t_{curr}<T_{mod}$, після чого вивести результат.
+\end{enumerate}
+
+Ці кроки реалізовані в таких методах:
+\begin{itemize}
+\item конструювання моделі -- \code{main()};
+\item просування модельного часу -- \code{simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{inAct()} та \code{outAct()} класів \code{Create} і \code{Process};
+\item вибір маршруту за ймовірністю -- \code{goNext()};
+\item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()}.
+\end{itemize}
+
+\Needspace*{8\baselineskip}
+\subsection{Код програми}
+\lstinputlisting{SimModel.java}
+
+У результаті імітації за 3600 с отримано:
+\begin{itemize}
+\item завантаження серверів попередньої обробки -- 1,0;
+\item завантаження серверів основної обробки -- 1,0;
+\item завантаження бази даних -- близько 0,09;
+\item середній час обробки запиту -- близько 1800 с.
+\end{itemize}
+
+Система перевантажена: за секунду надходить 20 запитів, а два сервери основної обробки виконують у середньому лише $2/165\approx0{,}012$ запиту. Черги необмежено зростають, тому середній час обробки збільшується разом із часом моделювання.
+
+\clearpage
+\section{Петрі-об’єктна модель задачі Producer–Consumer}
+
+Модель складається з Петрі-об’єктів двох класів: 80 об’єктів Producer та 4 об’єкти Consumer. Одиниця часу -- хвилина. Інтенсивності $v_i$ та $w_j$ переводимо в середні затримки $1/v_i$ та $1/w_j$.
+
+\begin{figure}[H]\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[font=\small\linespread{1}\selectfont]
+\draw[->] (0.35,0.00)--(1.51,0.00);
+\draw[->] (1.69,0.00)--(2.85,0.00);
+\draw[->] (3.55,0.00)--(4.71,0.00);
+\draw[->] (7.09,3.02)--(4.89,0.40);
+\draw[->] (7.02,0.86)--(4.93,0.23);
+\draw[->] (4.85,0.43)--(6.94,1.06);
+\draw[->] (7.00,-3.09)--(4.80,-0.47);
+\draw[->] (4.98,-0.33)--(7.18,-2.95);
+\draw[->] (4.89,-0.33)--(6.98,-0.96);
+\draw[->,rounded corners=2pt] (4.80,-0.50)--(4.80,-1.60)--(0.00,-1.60)--(0.00,-0.35);
+\draw[->] (11.19,-1.82)--(9.89,-0.40);
+\draw[->] (7.62,-0.96)--(9.71,-0.33);
+\draw[->] (7.66,1.06)--(9.75,0.43);
+\draw[->] (9.67,0.23)--(7.58,0.86);
+\draw[->] (7.42,-2.95)--(9.62,-0.33);
+\draw[->] (9.80,-0.47)--(7.60,-3.09);
+\draw[->] (9.71,0.40)--(7.51,3.02);
+\draw[->] (9.89,0.00)--(11.05,0.00);
+\draw[->] (11.75,0.00)--(12.91,0.00);
+\draw[->] (13.09,0.00)--(14.45,0.00);
+\draw[->] (12.91,-0.40)--(11.61,-1.82);
+\draw[->,rounded corners=2pt] (7.65,-3.30)--(8.20,-3.30)--(12.90,-3.30)--(13.00,-0.50);
+\draw[->,rounded corners=2pt] (13.00,-0.50)--(13.10,-3.60)--(8.00,-3.60)--(7.62,-3.44);
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Вільні місця\\в буфері}}] at (7.3,3.3) {8};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Доступ до\\буфера}}] at (7.3,1.1) {$\bullet$};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Зайняті місця\\в буфері}}] at (7.3,-1.1) {};
+\node[shared,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Ядра}}] at (7.3,-3.3) {4};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Готовий}}] at (0,0) {$\bullet$};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Задача\\створена}}] at (3.2,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Задача\\отримана}}] at (11.4,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Виконані}}] at (14.8,0) {};
+\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Готовий}}] at (11.4,-2.1) {$\bullet$};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Створення\\задачі\\$t=exp(1/v_i)$}}] at (1.6,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Запис\\у буфер\\$t_{\text{зап}}$}}] at (4.8,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Читання\\з буфера\\$t_{\text{чит}}$}}] at (9.8,0) {};
+\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Виконання\\$t=exp(1/w_j)$}}] at (13,0) {};
+\draw[dashed,rounded corners] (-.8,-4.5) rectangle (8.7,5.0) (5.9,-4.7) rectangle (15.6,4.8);
+\node[above right] at (-.8,5.0) {Producer$_i$, $i=1\dots80$};\node[above left] at (15.6,4.8) {Consumer$_j$, $j=1\dots4$};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Петрі-об’єктна модель Producer--Consumer (сірим позначено спільні позиції)}\label{fig:35}
+\end{figure}
+
+Producer$_i$ створює задачу, записує її в буфер та починає створювати наступну. Consumer$_j$ читає задачу з буфера, виконує її та стає готовим до наступної.
+
+Об’єкти з’єднані через спільні позиції:
+\begin{itemize}
+\item «Вільні місця в буфері» -- 8 маркерів, бо в буфері не більше 8 задач;
+\item «Зайняті місця в буфері» -- спочатку 0 маркерів;
+\item «Доступ до буфера» -- 1 маркер: одночасно з буфером працює один потік;
+\item «Ядра» -- 4 маркери: одночасно виконується не більше 4 обчислювальних завдань.
+\end{itemize}
+
+Очікування реалізовано так:
+\begin{itemize}
+\item якщо вільних місць немає, перехід «Запис у буфер» не запускається, і Producer очікує, доки Consumer забере задачу;
+\item якщо буфер порожній, у позиції «Зайняті місця в буфері» немає маркерів, перехід «Читання з буфера» не запускається, і Consumer очікує.
+\end{itemize}
+
+Запис, читання та виконання задачі забирають ядро на час роботи та повертають його. Створення задачі -- це надходження, тому ядра воно не потребує.
+
+За моделлю визначають середню кількість задач у буфері та завантаження ядер.
+
+\end{document}
