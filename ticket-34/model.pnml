@@ -1,110 +1,754 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
-<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
-<name><text>Комутаційний вузол</text></name>
-<page id="object0">
-<place id="S"><name><text>Вільні місця в буфері</text></name><initialMarking><text>4</text></initialMarking><graphics><position x="380" y="780"/></graphics></place>
-<place id="G1"><name><text>Порт 1</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
-<place id="I1"><name><text>Пакет з порту 1</text></name><graphics><position x="380" y="400"/></graphics></place>
-<place id="G2"><name><text>Порт 2</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="1100"/></graphics></place>
-<place id="I2"><name><text>Пакет з порту 2</text></name><graphics><position x="380" y="1100"/></graphics></place>
-<place id="G3"><name><text>Порт 3</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="1800"/></graphics></place>
-<place id="I3"><name><text>Пакет з порту 3</text></name><graphics><position x="380" y="1800"/></graphics></place>
-<place id="G4"><name><text>Порт 4</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="2500"/></graphics></place>
-<place id="I4"><name><text>Пакет з порту 4</text></name><graphics><position x="380" y="2500"/></graphics></place>
-<place id="O1"><name><text>Вихід порту 1</text></name><graphics><position x="820" y="120"/></graphics></place>
-<place id="O2"><name><text>Вихід порту 2</text></name><graphics><position x="820" y="400"/></graphics></place>
-<place id="O3"><name><text>Вихід порту 3</text></name><graphics><position x="820" y="580"/></graphics></place>
-<place id="O4"><name><text>Вихід порту 4</text></name><graphics><position x="820" y="780"/></graphics></place>
-<place id="F"><name><text>Втрачені</text></name><graphics><position x="540" y="220"/></graphics></place>
-<transition id="A1"><name><text>Надходження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="240" y="400"/></graphics></transition>
-<transition id="L1"><name><text>Втрата пакета</text></name><graphics><position x="380" y="220"/></graphics></transition>
-<transition id="A2"><name><text>Надходження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="240" y="1100"/></graphics></transition>
-<transition id="L2"><name><text>Втрата пакета</text></name><graphics><position x="380" y="920"/></graphics></transition>
-<transition id="A3"><name><text>Надходження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="240" y="1800"/></graphics></transition>
-<transition id="L3"><name><text>Втрата пакета</text></name><graphics><position x="380" y="1620"/></graphics></transition>
-<transition id="A4"><name><text>Надходження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="240" y="2500"/></graphics></transition>
-<transition id="L4"><name><text>Втрата пакета</text></name><graphics><position x="380" y="2320"/></graphics></transition>
-<transition id="X12"><name><text>Передача 1--2</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="400"/></graphics></transition>
-<transition id="X13"><name><text>Передача 1--3</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="580"/></graphics></transition>
-<transition id="X14"><name><text>Передача 1--4</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="780"/></graphics></transition>
-<transition id="X21"><name><text>Передача 2--1</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="880"/></graphics></transition>
-<transition id="X23"><name><text>Передача 2--3</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="1280"/></graphics></transition>
-<transition id="X24"><name><text>Передача 2--4</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="1480"/></graphics></transition>
-<transition id="X31"><name><text>Передача 3--1</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="1600"/></graphics></transition>
-<transition id="X32"><name><text>Передача 3--2</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="1800"/></graphics></transition>
-<transition id="X34"><name><text>Передача 3--4</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="2180"/></graphics></transition>
-<transition id="X41"><name><text>Передача 4--1</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="2280"/></graphics></transition>
-<transition id="X42"><name><text>Передача 4--2</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="2500"/></graphics></transition>
-<transition id="X43"><name><text>Передача 4--3</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.0</timeDelay><delayMeanValue>1.0</delayMeanValue><priority>1</priority><probability>0.3333333333333333</probability><distribution>exp</distribution></toolspecific><graphics><position x="640" y="2680"/></graphics></transition>
-<arc id="a1" source="G1" target="A1"><inscription><text>1</text></inscription></arc>
-<arc id="a2" source="A1" target="G1"><inscription><text>1</text></inscription></arc>
-<arc id="a3" source="A1" target="I1"><inscription><text>1</text></inscription></arc>
-<arc id="a4" source="I1" target="L1"><inscription><text>1</text></inscription></arc>
-<arc id="a5" source="L1" target="F"><inscription><text>1</text></inscription></arc>
-<arc id="a6" source="I1" target="X12"><inscription><text>1</text></inscription></arc>
-<arc id="a7" source="X12" target="O2"><inscription><text>1</text></inscription></arc>
-<arc id="a8" source="S" target="X12"><inscription><text>1</text></inscription></arc>
-<arc id="a9" source="X12" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a10" source="I1" target="X13"><inscription><text>1</text></inscription></arc>
-<arc id="a11" source="X13" target="O3"><inscription><text>1</text></inscription></arc>
-<arc id="a12" source="S" target="X13"><inscription><text>1</text></inscription></arc>
-<arc id="a13" source="X13" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a14" source="I1" target="X14"><inscription><text>1</text></inscription></arc>
-<arc id="a15" source="X14" target="O4"><inscription><text>1</text></inscription></arc>
-<arc id="a16" source="S" target="X14"><inscription><text>1</text></inscription></arc>
-<arc id="a17" source="X14" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a18" source="G2" target="A2"><inscription><text>1</text></inscription></arc>
-<arc id="a19" source="A2" target="G2"><inscription><text>1</text></inscription></arc>
-<arc id="a20" source="A2" target="I2"><inscription><text>1</text></inscription></arc>
-<arc id="a21" source="I2" target="L2"><inscription><text>1</text></inscription></arc>
-<arc id="a22" source="L2" target="F"><inscription><text>1</text></inscription></arc>
-<arc id="a23" source="I2" target="X21"><inscription><text>1</text></inscription></arc>
-<arc id="a24" source="X21" target="O1"><inscription><text>1</text></inscription></arc>
-<arc id="a25" source="S" target="X21"><inscription><text>1</text></inscription></arc>
-<arc id="a26" source="X21" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a27" source="I2" target="X23"><inscription><text>1</text></inscription></arc>
-<arc id="a28" source="X23" target="O3"><inscription><text>1</text></inscription></arc>
-<arc id="a29" source="S" target="X23"><inscription><text>1</text></inscription></arc>
-<arc id="a30" source="X23" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a31" source="I2" target="X24"><inscription><text>1</text></inscription></arc>
-<arc id="a32" source="X24" target="O4"><inscription><text>1</text></inscription></arc>
-<arc id="a33" source="S" target="X24"><inscription><text>1</text></inscription></arc>
-<arc id="a34" source="X24" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a35" source="G3" target="A3"><inscription><text>1</text></inscription></arc>
-<arc id="a36" source="A3" target="G3"><inscription><text>1</text></inscription></arc>
-<arc id="a37" source="A3" target="I3"><inscription><text>1</text></inscription></arc>
-<arc id="a38" source="I3" target="L3"><inscription><text>1</text></inscription></arc>
-<arc id="a39" source="L3" target="F"><inscription><text>1</text></inscription></arc>
-<arc id="a40" source="I3" target="X31"><inscription><text>1</text></inscription></arc>
-<arc id="a41" source="X31" target="O1"><inscription><text>1</text></inscription></arc>
-<arc id="a42" source="S" target="X31"><inscription><text>1</text></inscription></arc>
-<arc id="a43" source="X31" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a44" source="I3" target="X32"><inscription><text>1</text></inscription></arc>
-<arc id="a45" source="X32" target="O2"><inscription><text>1</text></inscription></arc>
-<arc id="a46" source="S" target="X32"><inscription><text>1</text></inscription></arc>
-<arc id="a47" source="X32" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a48" source="I3" target="X34"><inscription><text>1</text></inscription></arc>
-<arc id="a49" source="X34" target="O4"><inscription><text>1</text></inscription></arc>
-<arc id="a50" source="S" target="X34"><inscription><text>1</text></inscription></arc>
-<arc id="a51" source="X34" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a52" source="G4" target="A4"><inscription><text>1</text></inscription></arc>
-<arc id="a53" source="A4" target="G4"><inscription><text>1</text></inscription></arc>
-<arc id="a54" source="A4" target="I4"><inscription><text>1</text></inscription></arc>
-<arc id="a55" source="I4" target="L4"><inscription><text>1</text></inscription></arc>
-<arc id="a56" source="L4" target="F"><inscription><text>1</text></inscription></arc>
-<arc id="a57" source="I4" target="X41"><inscription><text>1</text></inscription></arc>
-<arc id="a58" source="X41" target="O1"><inscription><text>1</text></inscription></arc>
-<arc id="a59" source="S" target="X41"><inscription><text>1</text></inscription></arc>
-<arc id="a60" source="X41" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a61" source="I4" target="X42"><inscription><text>1</text></inscription></arc>
-<arc id="a62" source="X42" target="O2"><inscription><text>1</text></inscription></arc>
-<arc id="a63" source="S" target="X42"><inscription><text>1</text></inscription></arc>
-<arc id="a64" source="X42" target="S"><inscription><text>1</text></inscription></arc>
-<arc id="a65" source="I4" target="X43"><inscription><text>1</text></inscription></arc>
-<arc id="a66" source="X43" target="O3"><inscription><text>1</text></inscription></arc>
-<arc id="a67" source="S" target="X43"><inscription><text>1</text></inscription></arc>
-<arc id="a68" source="X43" target="S"><inscription><text>1</text></inscription></arc>
-</page>
-</net>
+  <net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <name><text>Комутаційний вузол</text></name>
+    <toolspecific tool="petri-illustrator" version="1">
+      <view>net</view>
+    </toolspecific>
+    <toolspecific tool="petri-illustrator" version="1">
+      <views>net</views>
+    </toolspecific>
+    <toolspecific tool="petri-illustrator" version="1">
+      <symbols>[{&quot;name&quot;:&quot;t1&quot;,&quot;value&quot;:1.0},{&quot;name&quot;:&quot;t2&quot;,&quot;value&quot;:1.0},{&quot;name&quot;:&quot;t3&quot;,&quot;value&quot;:1.0},{&quot;name&quot;:&quot;t4&quot;,&quot;value&quot;:1.0},{&quot;name&quot;:&quot;t5&quot;,&quot;value&quot;:1.0}]</symbols>
+    </toolspecific>
+    <page id="object0">
+      <place id="p0">
+        <name><text>Буфер</text></name>
+        <initialMarking><text>4</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south-east</label>
+        </toolspecific>
+        <graphics><position x="0" y="0"/></graphics>
+      </place>
+      <place id="p1">
+        <name><text>Втрачені</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="510" y="460"/></graphics>
+      </place>
+      <place id="p2">
+        <name><text>Вихід 3</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="120" y="-120"/></graphics>
+      </place>
+      <place id="p3">
+        <name><text>Вихід 4</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north-east</label>
+        </toolspecific>
+        <graphics><position x="120" y="120"/></graphics>
+      </place>
+      <place id="p4">
+        <name><text>Вихід 1</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="-120" y="120"/></graphics>
+      </place>
+      <place id="p5">
+        <name><text>Вихід 2</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south-west</label>
+        </toolspecific>
+        <graphics><position x="-120" y="-120"/></graphics>
+      </place>
+      <place id="p6">
+        <name><text>Порт 1</text></name>
+        <initialMarking><text>1</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="-230" y="-390"/></graphics>
+      </place>
+      <place id="p7">
+        <name><text>Пакет 1</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="0" y="-390"/></graphics>
+      </place>
+      <place id="p8">
+        <name><text>Порт 2</text></name>
+        <initialMarking><text>1</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>east</label>
+        </toolspecific>
+        <graphics><position x="390" y="-230"/></graphics>
+      </place>
+      <place id="p9">
+        <name><text>Пакет 2</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>east</label>
+        </toolspecific>
+        <graphics><position x="390" y="0"/></graphics>
+      </place>
+      <place id="p10">
+        <name><text>Порт 3</text></name>
+        <initialMarking><text>1</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="230" y="390"/></graphics>
+      </place>
+      <place id="p11">
+        <name><text>Пакет 3</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="0" y="390"/></graphics>
+      </place>
+      <place id="p12">
+        <name><text>Порт 4</text></name>
+        <initialMarking><text>1</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>west</label>
+        </toolspecific>
+        <graphics><position x="-390" y="230"/></graphics>
+      </place>
+      <place id="p13">
+        <name><text>Пакет 4</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>west</label>
+        </toolspecific>
+        <graphics><position x="-390" y="0"/></graphics>
+      </place>
+      <transition id="t0">
+        <name><text>Надходження 1</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t1</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="-120" y="-390"/></graphics>
+      </transition>
+      <transition id="t1">
+        <name><text>Втрата 1</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.0</timeDelay>
+          <delayMeanValue>0.0</delayMeanValue>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="110" y="-390"/></graphics>
+      </transition>
+      <transition id="t2">
+        <name><text>Передача 1–2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>west</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="-170" y="-280"/></graphics>
+      </transition>
+      <transition id="t3">
+        <name><text>Передача 1–4</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>west</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="0" y="-280"/></graphics>
+      </transition>
+      <transition id="t4">
+        <name><text>Передача 1–3</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>east</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="170" y="-280"/></graphics>
+      </transition>
+      <transition id="t5">
+        <name><text>Надходження 2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t2</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>east</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="390" y="-120"/></graphics>
+      </transition>
+      <transition id="t6">
+        <name><text>Втрата 2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.0</timeDelay>
+          <delayMeanValue>0.0</delayMeanValue>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>east</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="390" y="110"/></graphics>
+      </transition>
+      <transition id="t7">
+        <name><text>Передача 2–3</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="280" y="-170"/></graphics>
+      </transition>
+      <transition id="t8">
+        <name><text>Передача 2–1</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="280" y="0"/></graphics>
+      </transition>
+      <transition id="t9">
+        <name><text>Передача 2–4</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="280" y="170"/></graphics>
+      </transition>
+      <transition id="t10">
+        <name><text>Надходження 3</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t3</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="120" y="390"/></graphics>
+      </transition>
+      <transition id="t11">
+        <name><text>Втрата 3</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.0</timeDelay>
+          <delayMeanValue>0.0</delayMeanValue>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="-110" y="390"/></graphics>
+      </transition>
+      <transition id="t12">
+        <name><text>Передача 3–4</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>east</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="170" y="280"/></graphics>
+      </transition>
+      <transition id="t13">
+        <name><text>Передача 3–2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>east</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="0" y="280"/></graphics>
+      </transition>
+      <transition id="t14">
+        <name><text>Передача 3–1</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>west</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="-170" y="280"/></graphics>
+      </transition>
+      <transition id="t15">
+        <name><text>Надходження 4</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t4</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>west</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="-390" y="120"/></graphics>
+      </transition>
+      <transition id="t16">
+        <name><text>Втрата 4</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.0</timeDelay>
+          <delayMeanValue>0.0</delayMeanValue>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>west</label>
+          <orientation>horizontal</orientation>
+        </toolspecific>
+        <graphics><position x="-390" y="-110"/></graphics>
+      </transition>
+      <transition id="t17">
+        <name><text>Передача 4–1</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="-280" y="170"/></graphics>
+      </transition>
+      <transition id="t18">
+        <name><text>Передача 4–3</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>south</label>
+        </toolspecific>
+        <graphics><position x="-280" y="0"/></graphics>
+      </transition>
+      <transition id="t19">
+        <name><text>Передача 4–2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.0</timeDelay>
+          <delayMeanValue>1.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <probability>0.333</probability>
+          <timeDelayParameter>t5</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <label>north</label>
+        </toolspecific>
+        <graphics><position x="-280" y="-170"/></graphics>
+      </transition>
+      <arc id="a0" source="p6" target="t0">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a1" source="t0" target="p6">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a2" source="t0" target="p7">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a3" source="p7" target="t1">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a4" source="t1" target="p1">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[40.0,0.0],[400.0,0.0]]}</bends>
+        </toolspecific>
+      </arc>
+      <arc id="a5" source="p7" target="t2">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a6" source="p0" target="t2">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[161.0,248.0],[161.0,72.0],[0.0,72.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a7" source="t2" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[35.0,0.0],[35.0,50.0],[179.0,50.0],[179.0,248.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a8" source="t2" target="p5">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#8e24aa</color>
+        </toolspecific>
+      </arc>
+      <arc id="a9" source="p7" target="t3">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a10" source="p0" target="t3">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-9.0,248.0],[-9.0,72.0],[-9.0,40.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a11" source="t3" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[35.0,0.0],[35.0,50.0],[9.0,50.0],[9.0,248.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a12" source="t3" target="p3">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#8e24aa</color>
+        </toolspecific>
+      </arc>
+      <arc id="a13" source="p7" target="t4">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a14" source="p0" target="t4">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-179.0,248.0],[-179.0,72.0],[0.0,72.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a15" source="t4" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-35.0,0.0],[-35.0,50.0],[-161.0,50.0],[-161.0,248.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a16" source="t4" target="p2">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#2e7d32</color>
+        </toolspecific>
+      </arc>
+      <arc id="a17" source="p8" target="t5">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a18" source="t5" target="p8">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a19" source="t5" target="p9">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a20" source="p9" target="t6">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a21" source="t6" target="p1">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,40.0],[120.0,40.0]]}</bends>
+        </toolspecific>
+      </arc>
+      <arc id="a22" source="p9" target="t7">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a23" source="p0" target="t7">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-248.0,161.0],[-72.0,161.0],[-72.0,0.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a24" source="t7" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,35.0],[-50.0,35.0],[-50.0,179.0],[-248.0,179.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a25" source="t7" target="p2">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#2e7d32</color>
+        </toolspecific>
+      </arc>
+      <arc id="a26" source="p9" target="t8">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a27" source="p0" target="t8">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-248.0,-9.0],[-72.0,-9.0],[-40.0,-9.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a28" source="t8" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,35.0],[-50.0,35.0],[-50.0,9.0],[-248.0,9.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a29" source="t8" target="p4">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#2e7d32</color>
+        </toolspecific>
+      </arc>
+      <arc id="a30" source="p9" target="t9">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a31" source="p0" target="t9">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-248.0,-179.0],[-72.0,-179.0],[-72.0,0.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a32" source="t9" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,-35.0],[-50.0,-35.0],[-50.0,-161.0],[-248.0,-161.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a33" source="t9" target="p3">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#8e24aa</color>
+        </toolspecific>
+      </arc>
+      <arc id="a34" source="p10" target="t10">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a35" source="t10" target="p10">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a36" source="t10" target="p11">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a37" source="p11" target="t11">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a38" source="t11" target="p1">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-40.0,0.0],[-40.0,70.0]]}</bends>
+        </toolspecific>
+      </arc>
+      <arc id="a39" source="p11" target="t12">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a40" source="p0" target="t12">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-161.0,-248.0],[-161.0,-72.0],[0.0,-72.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a41" source="t12" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-35.0,0.0],[-35.0,-50.0],[-179.0,-50.0],[-179.0,-248.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a42" source="t12" target="p3">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#8e24aa</color>
+        </toolspecific>
+      </arc>
+      <arc id="a43" source="p11" target="t13">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a44" source="p0" target="t13">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[9.0,-248.0],[9.0,-72.0],[9.0,-40.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a45" source="t13" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[-35.0,0.0],[-35.0,-50.0],[-9.0,-50.0],[-9.0,-248.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a46" source="t13" target="p5">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#8e24aa</color>
+        </toolspecific>
+      </arc>
+      <arc id="a47" source="p11" target="t14">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a48" source="p0" target="t14">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[179.0,-248.0],[179.0,-72.0],[0.0,-72.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a49" source="t14" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[35.0,0.0],[35.0,-50.0],[161.0,-50.0],[161.0,-248.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a50" source="t14" target="p4">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#2e7d32</color>
+        </toolspecific>
+      </arc>
+      <arc id="a51" source="p12" target="t15">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a52" source="t15" target="p12">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a53" source="t15" target="p13">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a54" source="p13" target="t16">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a55" source="t16" target="p1">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,-40.0],[-120.0,-40.0],[-120.0,570.0]]}</bends>
+        </toolspecific>
+      </arc>
+      <arc id="a56" source="p13" target="t17">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a57" source="p0" target="t17">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[248.0,-161.0],[72.0,-161.0],[72.0,0.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a58" source="t17" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,-35.0],[50.0,-35.0],[50.0,-179.0],[248.0,-179.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a59" source="t17" target="p4">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#2e7d32</color>
+        </toolspecific>
+      </arc>
+      <arc id="a60" source="p13" target="t18">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a61" source="p0" target="t18">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[248.0,9.0],[72.0,9.0],[40.0,9.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a62" source="t18" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,-35.0],[50.0,-35.0],[50.0,-9.0],[248.0,-9.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a63" source="t18" target="p2">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#2e7d32</color>
+        </toolspecific>
+      </arc>
+      <arc id="a64" source="p13" target="t19">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a65" source="p0" target="t19">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[248.0,179.0],[72.0,179.0],[72.0,0.0]]}</bends>
+          <color>#1565c0</color>
+        </toolspecific>
+      </arc>
+      <arc id="a66" source="t19" target="p0">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <bends>{&quot;net&quot;:[[0.0,35.0],[50.0,35.0],[50.0,161.0],[248.0,161.0]]}</bends>
+          <color>#e65100</color>
+        </toolspecific>
+      </arc>
+      <arc id="a67" source="t19" target="p5">
+        <inscription><text>1</text></inscription>
+        <toolspecific tool="petri-illustrator" version="1">
+          <color>#8e24aa</color>
+        </toolspecific>
+      </arc>
+    </page>
+  </net>
 </pnml>
