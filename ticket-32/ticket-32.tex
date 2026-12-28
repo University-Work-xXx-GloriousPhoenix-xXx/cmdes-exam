@@ -146,56 +146,11 @@ $t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня че�
 \section{Стохастична мережа Петрі трьох СМО}
 
 \begin{figure}[H]\centering
-\begin{adjustbox}{max width=\textwidth}
-\begin{tikzpicture}[font=\footnotesize\linespread{1}\selectfont]
-\draw[->] (0.35,0.11)--(1.61,0.11);
-\draw[->] (1.61,-0.11)--(0.35,-0.11);
-\draw[->] (1.79,0.00)--(3.05,0.00);
-\draw[->] (3.75,0.00)--(5.01,0.00);
-\draw[->] (5.10,-2.05)--(5.10,-0.50);
-\draw[->] (5.19,0.00)--(6.45,0.00);
-\draw[->] (7.15,0.00)--(8.51,0.00);
-\draw[->] (8.69,0.00)--(10.05,0.00);
-\draw[->] (8.51,-0.40)--(5.39,-2.20);
-\draw[->] (10.16,-1.65)--(8.69,-0.40);
-\draw[->] (10.75,0.00)--(12.11,0.00);
-\draw[->] (12.11,-0.40)--(10.64,-1.65);
-\draw[->] (12.20,-2.05)--(12.20,-0.50);
-\draw[->] (12.29,0.00)--(13.65,0.00);
-\draw[->] (14.00,-0.35)--(14.00,-1.90);
-\draw[->] (14.00,-2.90)--(14.00,-4.45);
-\draw[->] (13.91,-2.40)--(12.55,-2.40);
-\draw[->] (13.65,-4.80)--(12.09,-4.80);
-\draw[->] (9.80,-6.49)--(11.84,-5.12);
-\draw[->] (11.98,-5.28)--(9.94,-6.66);
-\draw[->] (11.91,-4.80)--(9.95,-4.80);
-\draw[->] (13.83,-5.11)--(12.09,-8.00);
-\draw[->] (11.91,-8.40)--(9.95,-8.40);
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Генератор}}] at (0,0) {$\bullet$};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга 1}}] at (3.4,0) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Оброблені\\в СМО 1}}] at (6.8,0) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Черга 2}}] at (10.4,0) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{У каналі 2}}] at (14,0) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали 1}}] at (5.1,-2.4) {3};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Місця в\\черзі 2}}] at (10.4,-1.9) {5};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канал 2}}] at (12.2,-2.4) {$\bullet$};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Вхід у\\СМО 3}}] at (14,-4.8) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обслужені}}] at (9.6,-4.8) {};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Канали 3}}] at (9.6,-6.8) {2};
-\node[pl,minimum size=7mm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмови}}] at (9.6,-8.4) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Надходження\\$t_0$}}] at (1.7,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Обробка 1\\$t_1$}}] at (5.1,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Стати в\\чергу 2\\$t=0$}}] at (8.6,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]above:{Зайняти\\канал 2\\$t=0$}}] at (12.2,0) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]right:{Обробка 2\\$t_2$}}] at (14,-2.4) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Обробка 3\\$t_3$, $c=1$}}] at (12.0,-4.8) {};
-\node[tr,minimum height=1.0cm,label={[align=center,inner sep=1pt,outer sep=1pt,fill=white]below:{Відмова\\$t=0$}}] at (12.0,-8.4) {};
-\end{tikzpicture}
-\end{adjustbox}
+\includegraphics[width=\textwidth]{images/petri-net.png}
 \caption{Стохастична мережа Петрі трьох послідовних СМО}\label{fig:32}
 \end{figure}
 
-Кожна СМО складається з переходу обробки, позиції черги та позиції каналів. Часові затримки в умові не задані, тому позначені символами: $t_0$ -- інтервал надходження, $t_1$, $t_2$, $t_3$ -- час обслуговування в СМО 1, СМО 2 та СМО 3.
+Кожна СМО складається з переходу обробки, позиції черги та позиції каналів. Позначення: $d$ -- часова затримка, $p$ -- пріоритет переходу. Якщо $d$ не вказано, перехід запускається без затримки. Середні значення затримок в умові не задані, тому позначені символами: $t_0$ -- інтервал надходження, $t_1$, $t_2$, $t_3$ -- час обслуговування в СМО 1, СМО 2 та СМО 3. Закон розподілу для прикладу взято експоненціальний.
 \begin{itemize}
 \item СМО 1: 3 маркери в позиції «Канали 1» задають три канали, черга необмежена;
 \item СМО 2: 1 маркер у позиції «Канал 2» та 5 маркерів у позиції «Місця в черзі 2»;
@@ -204,7 +159,7 @@ $t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня че�
 
 Блокування СМО 1. Після обробки об’єкт переходить у позицію «Оброблені в СМО 1», але канал СМО 1 ще не звільняється. Маркер у «Канали 1» повертає тільки перехід «Стати в чергу 2», для запуску якого потрібне вільне місце в черзі СМО 2. Місце з’являється, коли звільняється канал СМО 2 і наступний об’єкт переходить з черги в канал.
 
-Відмова в СМО 3. Переходи «Обробка 3» та «Відмова» конфліктують за об’єкт у позиції «Вхід у СМО 3». «Обробка 3» має вищий пріоритет ($c=1$), тому відмова відбувається тільки тоді, коли обидва канали зайняті.
+Відмова в СМО 3. Переходи «Обробка 3» та «Відмова» конфліктують за об’єкт у позиції «Вхід у СМО 3». «Обробка 3» має вищий пріоритет ($p=1$), ніж «Відмова» ($p=0$), тому відмова відбувається тільки тоді, коли обидва канали зайняті.
 
 За мережею можна визначити середні довжини черг (середня кількість маркерів у позиціях «Черга 1» та «Черга 2»), завантаження каналів та ймовірність відмови -- відношення кількості відмов до кількості об’єктів, що надійшли до СМО 3.
 
