@@ -1,50 +1,216 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
-<net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
-<name><text>Три СМО</text></name>
-<page id="object0">
-<place id="G"><name><text>Генератор</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="100" y="400"/></graphics></place>
-<place id="Q1"><name><text>Черга 1</text></name><graphics><position x="340" y="400"/></graphics></place>
-<place id="D1"><name><text>Оброблені в СМО 1</text></name><graphics><position x="580" y="400"/></graphics></place>
-<place id="Q2"><name><text>Черга 2</text></name><graphics><position x="820" y="400"/></graphics></place>
-<place id="B2"><name><text>У каналі 2</text></name><graphics><position x="1080" y="400"/></graphics></place>
-<place id="K1"><name><text>Канали 1</text></name><initialMarking><text>3</text></initialMarking><graphics><position x="460" y="560"/></graphics></place>
-<place id="S2"><name><text>Місця в черзі 2</text></name><initialMarking><text>5</text></initialMarking><graphics><position x="820" y="540"/></graphics></place>
-<place id="K2"><name><text>Канал 2</text></name><initialMarking><text>1</text></initialMarking><graphics><position x="960" y="560"/></graphics></place>
-<place id="I3"><name><text>Вхід у СМО 3</text></name><graphics><position x="1080" y="740"/></graphics></place>
-<place id="E"><name><text>Обслужені</text></name><graphics><position x="780" y="740"/></graphics></place>
-<place id="K3"><name><text>Канали 3</text></name><initialMarking><text>2</text></initialMarking><graphics><position x="780" y="880"/></graphics></place>
-<place id="F"><name><text>Відмови</text></name><graphics><position x="780" y="980"/></graphics></place>
-<transition id="T1"><name><text>Надходження</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>2.0</timeDelay><delayMeanValue>2.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="220" y="400"/></graphics></transition>
-<transition id="T2"><name><text>Обробка 1</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>5.0</timeDelay><delayMeanValue>5.0</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="460" y="400"/></graphics></transition>
-<transition id="T3"><name><text>Стати в чергу 2</text></name><graphics><position x="700" y="400"/></graphics></transition>
-<transition id="T4"><name><text>Зайняти канал 2</text></name><graphics><position x="960" y="400"/></graphics></transition>
-<transition id="T5"><name><text>Обробка 2</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>1.5</timeDelay><delayMeanValue>1.5</delayMeanValue><distribution>exp</distribution></toolspecific><graphics><position x="1080" y="560"/></graphics></transition>
-<transition id="T6"><name><text>Обробка 3</text></name><toolspecific tool="PetriObjModel" version="2.8.1"><timeDelay>4.0</timeDelay><delayMeanValue>4.0</delayMeanValue><priority>1</priority><distribution>exp</distribution></toolspecific><graphics><position x="940" y="740"/></graphics></transition>
-<transition id="T7"><name><text>Відмова</text></name><graphics><position x="940" y="980"/></graphics></transition>
-<arc id="a1" source="G" target="T1"><inscription><text>1</text></inscription></arc>
-<arc id="a2" source="T1" target="G"><inscription><text>1</text></inscription></arc>
-<arc id="a3" source="T1" target="Q1"><inscription><text>1</text></inscription></arc>
-<arc id="a4" source="Q1" target="T2"><inscription><text>1</text></inscription></arc>
-<arc id="a5" source="K1" target="T2"><inscription><text>1</text></inscription></arc>
-<arc id="a6" source="T2" target="D1"><inscription><text>1</text></inscription></arc>
-<arc id="a7" source="D1" target="T3"><inscription><text>1</text></inscription></arc>
-<arc id="a8" source="T3" target="Q2"><inscription><text>1</text></inscription></arc>
-<arc id="a9" source="T3" target="K1"><inscription><text>1</text></inscription></arc>
-<arc id="a10" source="S2" target="T3"><inscription><text>1</text></inscription></arc>
-<arc id="a11" source="Q2" target="T4"><inscription><text>1</text></inscription></arc>
-<arc id="a12" source="T4" target="S2"><inscription><text>1</text></inscription></arc>
-<arc id="a13" source="K2" target="T4"><inscription><text>1</text></inscription></arc>
-<arc id="a14" source="T4" target="B2"><inscription><text>1</text></inscription></arc>
-<arc id="a15" source="B2" target="T5"><inscription><text>1</text></inscription></arc>
-<arc id="a16" source="T5" target="I3"><inscription><text>1</text></inscription></arc>
-<arc id="a17" source="T5" target="K2"><inscription><text>1</text></inscription></arc>
-<arc id="a18" source="I3" target="T6"><inscription><text>1</text></inscription></arc>
-<arc id="a19" source="K3" target="T6"><inscription><text>1</text></inscription></arc>
-<arc id="a20" source="T6" target="K3"><inscription><text>1</text></inscription></arc>
-<arc id="a21" source="T6" target="E"><inscription><text>1</text></inscription></arc>
-<arc id="a22" source="I3" target="T7"><inscription><text>1</text></inscription></arc>
-<arc id="a23" source="T7" target="F"><inscription><text>1</text></inscription></arc>
-</page>
-</net>
+  <net id="net" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <name><text>Три СМО</text></name>
+    <toolspecific tool="petri-illustrator" version="1">
+      <view>net</view>
+    </toolspecific>
+    <toolspecific tool="petri-illustrator" version="1">
+      <views>net</views>
+    </toolspecific>
+    <toolspecific tool="petri-illustrator" version="1">
+      <symbols>[{&quot;name&quot;:&quot;t0&quot;,&quot;value&quot;:2.0},{&quot;name&quot;:&quot;t1&quot;,&quot;value&quot;:5.0},{&quot;name&quot;:&quot;t2&quot;,&quot;value&quot;:1.5},{&quot;name&quot;:&quot;t3&quot;,&quot;value&quot;:4.0}]</symbols>
+    </toolspecific>
+    <page id="object0">
+      <place id="p0">
+        <name><text>Генератор</text></name>
+        <initialMarking><text>1</text></initialMarking>
+        <graphics><position x="100" y="400"/></graphics>
+      </place>
+      <place id="p1">
+        <name><text>Черга 1</text></name>
+        <graphics><position x="300" y="400"/></graphics>
+      </place>
+      <place id="p2">
+        <name><text>Оброблені в СМО 1</text></name>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net_label&quot;:&quot;south&quot;}</layouts>
+        </toolspecific>
+        <graphics><position x="480" y="400"/></graphics>
+      </place>
+      <place id="p3">
+        <name><text>Черга 2</text></name>
+        <graphics><position x="700" y="400"/></graphics>
+      </place>
+      <place id="p4">
+        <name><text>У каналі 2</text></name>
+        <graphics><position x="900" y="400"/></graphics>
+      </place>
+      <place id="p5">
+        <name><text>Канали 1</text></name>
+        <initialMarking><text>3</text></initialMarking>
+        <graphics><position x="400" y="520"/></graphics>
+      </place>
+      <place id="p6">
+        <name><text>Місця в черзі 2</text></name>
+        <initialMarking><text>5</text></initialMarking>
+        <graphics><position x="700" y="520"/></graphics>
+      </place>
+      <place id="p7">
+        <name><text>Канал 2</text></name>
+        <initialMarking><text>1</text></initialMarking>
+        <graphics><position x="800" y="520"/></graphics>
+      </place>
+      <place id="p8">
+        <name><text>Вхід у СМО 3</text></name>
+        <graphics><position x="900" y="640"/></graphics>
+      </place>
+      <place id="p9">
+        <name><text>Обслужені</text></name>
+        <graphics><position x="700" y="640"/></graphics>
+      </place>
+      <place id="p10">
+        <name><text>Канали 3</text></name>
+        <initialMarking><text>2</text></initialMarking>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net_label&quot;:&quot;west&quot;}</layouts>
+        </toolspecific>
+        <graphics><position x="800" y="720"/></graphics>
+      </place>
+      <place id="p11">
+        <name><text>Відмови</text></name>
+        <graphics><position x="800" y="800"/></graphics>
+      </place>
+      <transition id="t0">
+        <name><text>Надходження</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>2.0</timeDelay>
+          <delayMeanValue>2.0</delayMeanValue>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t0</timeDelayParameter>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net_label&quot;:&quot;north&quot;}</layouts>
+        </toolspecific>
+        <graphics><position x="200" y="400"/></graphics>
+      </transition>
+      <transition id="t1">
+        <name><text>Обробка 1</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>5.0</timeDelay>
+          <delayMeanValue>5.0</delayMeanValue>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t1</timeDelayParameter>
+        </toolspecific>
+        <graphics><position x="400" y="400"/></graphics>
+      </transition>
+      <transition id="t2">
+        <name><text>Стати в чергу 2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.0</timeDelay>
+          <delayMeanValue>0.0</delayMeanValue>
+        </toolspecific>
+        <graphics><position x="600" y="400"/></graphics>
+      </transition>
+      <transition id="t3">
+        <name><text>Зайняти канал 2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.0</timeDelay>
+          <delayMeanValue>0.0</delayMeanValue>
+        </toolspecific>
+        <graphics><position x="800" y="400"/></graphics>
+      </transition>
+      <transition id="t4">
+        <name><text>Обробка 2</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>1.5</timeDelay>
+          <delayMeanValue>1.5</delayMeanValue>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t2</timeDelayParameter>
+        </toolspecific>
+        <graphics><position x="900" y="520"/></graphics>
+      </transition>
+      <transition id="t5">
+        <name><text>Обробка 3</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>4.0</timeDelay>
+          <delayMeanValue>4.0</delayMeanValue>
+          <priority>1</priority>
+          <distribution>exp</distribution>
+          <timeDelayParameter>t3</timeDelayParameter>
+        </toolspecific>
+        <graphics><position x="800" y="640"/></graphics>
+      </transition>
+      <transition id="t6">
+        <name><text>Відмова</text></name>
+        <toolspecific tool="PetriObjModel" version="2.8.1">
+          <timeDelay>0.0</timeDelay>
+          <delayMeanValue>0.0</delayMeanValue>
+        </toolspecific>
+        <toolspecific tool="petri-illustrator" version="1">
+          <layouts>{&quot;net_label&quot;:&quot;east&quot;}</layouts>
+        </toolspecific>
+        <graphics><position x="900" y="800"/></graphics>
+      </transition>
+      <arc id="a0" source="p0" target="t0">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a1" source="t0" target="p0">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a2" source="t0" target="p1">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a3" source="p1" target="t1">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a4" source="p5" target="t1">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a5" source="t1" target="p2">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a6" source="p2" target="t2">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a7" source="t2" target="p3">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a8" source="t2" target="p5">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a9" source="p6" target="t2">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a10" source="p3" target="t3">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a11" source="t3" target="p6">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a12" source="p7" target="t3">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a13" source="t3" target="p4">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a14" source="p4" target="t4">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a15" source="t4" target="p8">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a16" source="t4" target="p7">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a17" source="p8" target="t5">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a18" source="p10" target="t5">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a19" source="t5" target="p10">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a20" source="t5" target="p9">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a21" source="p8" target="t6">
+        <inscription><text>1</text></inscription>
+      </arc>
+      <arc id="a22" source="t6" target="p11">
+        <inscription><text>1</text></inscription>
+      </arc>
+    </page>
+  </net>
 </pnml>
