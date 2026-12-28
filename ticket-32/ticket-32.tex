@@ -254,7 +254,7 @@ $t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня че�
 
 Ці кроки реалізовані в таких методах:
 \begin{itemize}
-\item конструювання моделі -- початок файлу \code{Program.cs};
+\item конструювання моделі -- файл \code{Program.cs};
 \item просування модельного часу -- \code{Simulate()} класу \code{Model};
 \item зміна стану моделі -- \code{InAct()} та \code{OutAct()} класів \code{Create} і \code{Process};
 \item перевірка кількості клієнтів у банку -- \code{GoNext()} класу \code{Entrance};
@@ -264,7 +264,41 @@ $t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня че�
 
 \Needspace*{8\baselineskip}
 \subsection{Код програми}
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Program.cs}:
 \lstinputlisting{SimModel/Program.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{FunRand.cs}:
+\lstinputlisting{SimModel/FunRand.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Element.cs}:
+\lstinputlisting{SimModel/Element.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Create.cs}:
+\lstinputlisting{SimModel/Create.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Process.cs}:
+\lstinputlisting{SimModel/Process.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Bank.cs}:
+\lstinputlisting{SimModel/Bank.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Entrance.cs}:
+\lstinputlisting{SimModel/Entrance.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Cashiers.cs}:
+\lstinputlisting{SimModel/Cashiers.cs}
+
+\Needspace*{5\baselineskip}
+\noindent Файл \code{Model.cs}:
+\lstinputlisting{SimModel/Model.cs}
 
 У результаті імітації середня довжина черги перед оператором становить близько 2,2 клієнта, а перед касирами -- близько 0,8 клієнта.
 
