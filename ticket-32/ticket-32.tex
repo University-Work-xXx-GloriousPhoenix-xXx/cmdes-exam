@@ -32,7 +32,7 @@
 \clubpenalty=10000
 \brokenpenalty=10000
 \setlength{\intextsep}{8pt}
-\lstset{language=Java,basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
+\lstset{language={[Sharp]C},basicstyle=\linespread{1}\fontsize{10}{11.33}\ttfamily,columns=fullflexible,
   keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=6pt,
   literate={*}{{\char42}}1 {-}{{\char45}}1,keywordstyle={},commentstyle={},stringstyle={}}
 \newcommand{\code}[1]{\texttt{\small #1}}
@@ -231,7 +231,7 @@ $t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня че�
 \draw[->] (a-out)--(b-in);
 \draw[->] (b-out)--node[above,pos=.75]{$0{,}8$}(11.8,0);
 \draw[->] (9.6,0)--node[right,pos=.35]{$0{,}2$}(9.6,-2.4)-|(1.7,-.2)--(2.2,-.2);
-\draw[dashed,->] (.6,0)--(.6,-1.2) node[below,align=center]{відмова,\\якщо $N>15$};
+\draw[dashed,->] (.1,0)--(.1,-1.2) node[below,align=center]{відмова,\\якщо $N>15$};
 \end{tikzpicture}
 \end{adjustbox}
 \caption{Мережа масового обслуговування відділення банку}\label{fig:m32}
@@ -254,18 +254,18 @@ $t_{\text{надх}}$ & $t_{\text{обсл}}$ & $L_{max}$ & Середня че�
 
 Ці кроки реалізовані в таких методах:
 \begin{itemize}
-\item конструювання моделі -- \code{main()};
-\item просування модельного часу -- \code{simulate()} класу \code{Model};
-\item зміна стану моделі -- \code{inAct()} та \code{outAct()} класів \code{Create} і \code{Process};
-\item перевірка кількості клієнтів у банку -- \code{goNext()} класу \code{Entrance};
-\item повернення до оператора або вихід -- \code{goNext()} класу \code{Cashiers};
-\item збір статистики -- \code{doStatistics()}, виведення результату -- \code{printResult()}.
+\item конструювання моделі -- початок файлу \code{Program.cs};
+\item просування модельного часу -- \code{Simulate()} класу \code{Model};
+\item зміна стану моделі -- \code{InAct()} та \code{OutAct()} класів \code{Create} і \code{Process};
+\item перевірка кількості клієнтів у банку -- \code{GoNext()} класу \code{Entrance};
+\item повернення до оператора або вихід -- \code{GoNext()} класу \code{Cashiers};
+\item збір статистики -- \code{DoStatistics()}, виведення результату -- \code{PrintResult()}.
 \end{itemize}
 
 \Needspace*{8\baselineskip}
 \subsection{Код програми}
-\lstinputlisting{SimModel.java}
+\lstinputlisting{SimModel/Program.cs}
 
-У результаті імітації середня довжина черги перед оператором становить близько 2,1 клієнта, а перед касирами -- близько 0,7 клієнта.
+У результаті імітації середня довжина черги перед оператором становить близько 2,2 клієнта, а перед касирами -- близько 0,8 клієнта.
 
 \end{document}
